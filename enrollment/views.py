@@ -1691,6 +1691,19 @@ def district_export_school_excel_generic(request):
 
 
 @user_passes_test(is_district_admin_check, login_url='/login/')
+def district_export_school_pdf_generic(request):
+    """
+    Generic endpoint accepting udise_code from GET query parameter
+    (from toolbar quick School PDF modal).
+    """
+    udise_code = request.GET.get('udise_code', '').strip()
+    if not udise_code:
+        messages.error(request, "Please select a school to download the PDF report.")
+        return redirect('district_dashboard')
+    return district_export_school_pdf_view(request, udise_code)
+
+
+@user_passes_test(is_district_admin_check, login_url='/login/')
 def district_export_school_pdf_view(request, udise_code):
     """
     Allows District Admin to download the certified PDF roster

@@ -43,6 +43,7 @@ urlpatterns = [
     path('district/schools/<str:udise_code>/reset-password/', views.district_reset_school_password, name='district_reset_school_password'),
     path('district/schools/<str:udise_code>/edit-quota/', views.district_edit_quota, name='district_edit_quota'),
     path('district/schools/export/excel/', views.district_export_school_excel_generic, name='district_export_school_excel_generic'),
+    path('district/schools/export/pdf/', views.district_export_school_pdf_generic, name='district_export_school_pdf_generic'),
     path('district/schools/<str:udise_code>/export/excel/', views.district_export_school_excel_view, name='district_export_school_excel'),
     path('district/schools/<str:udise_code>/export/pdf/', views.district_export_school_pdf_view, name='district_export_school_pdf'),
     path('district/export/excel/', views.district_export_excel_view, name='district_export_excel'),
