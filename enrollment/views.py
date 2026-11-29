@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
-from django.views.decorators.http import require_POST, require_GET
+from django.views.decorators.http import require_POST, require_GET, require_http_methods
 from django.core.exceptions import ValidationError
 
 from .models import (
@@ -218,7 +218,7 @@ def api_schools_by_mandal(request):
     return JsonResponse({'schools': data})
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def health_check_view(request):
     """Lightweight zero-DB health endpoint for Render / UptimeRobot keep-alive pings."""
     return JsonResponse({'status': 'ok'})
