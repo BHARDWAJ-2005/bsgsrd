@@ -393,7 +393,7 @@
                     </div>
                     <div>
                         <label class="text-[11px] text-slate-600 block">Sleeve (in)</label>
-                        <input type="number" step="0.5" min="10" max="35" name="sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                        <input type="number" step="0.5" min="0" name="sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
                     </div>
                     <div>
                         <label class="text-[11px] text-slate-600 block">Shirt Length (in)</label>
@@ -431,7 +431,7 @@
                     </div>
                     <div>
                         <label class="text-[11px] text-slate-600 block">Sleeve (in)</label>
-                        <input type="number" step="0.5" min="10" max="35" name="sleeve_girls" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                        <input type="number" step="0.5" min="0" name="sleeve_girls" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
                     </div>
                     <div>
                         <label class="text-[11px] text-slate-600 block">Shirt Length (in)</label>
@@ -546,7 +546,7 @@
                     </div>
                     <div>
                         <label class="text-[10px] text-slate-600 block">Sleeve</label>
-                        <input type="number" step="0.5" id="edit_sleeve" name="sleeve" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs">
+                        <input type="number" step="0.5" min="0" id="edit_sleeve" name="sleeve" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] text-slate-600 block">Shirt Length</label>
@@ -581,7 +581,7 @@
                     </div>
                     <div>
                         <label class="text-[10px] text-slate-600 block">Sleeve</label>
-                        <input type="number" step="0.5" id="edit_sleeve_g" name="sleeve" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs">
+                        <input type="number" step="0.5" min="0" id="edit_sleeve_g" name="sleeve" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] text-slate-600 block">Shirt Length</label>
@@ -694,7 +694,7 @@
                                     {% if l.gender == 'MALE' and l.neck %}
                                     <div><span class="text-slate-500">Neck:</span> <b class="text-slate-800">{{ l.neck }}"</b></div>
                                     {% endif %}
-                                    <div><span class="text-slate-500">Sleeve:</span> <b class="text-slate-800">{% if l.sleeve %}{{ l.sleeve }}"{% else %}—{% endif %}</b></div>
+                                    <div><span class="text-slate-500">Sleeve:</span> <b class="text-slate-800">{% if l.sleeve is not None %}{{ l.sleeve }}"{% else %}—{% endif %}</b></div>
                                     <div><span class="text-slate-500">Shirt Length:</span> <b class="text-slate-800">{% if l.top_length %}{{ l.top_length }}"{% else %}—{% endif %}</b></div>
                                     <div><span class="text-slate-500">Pant Length:</span> <b class="text-slate-800">{% if l.bottom_length %}{{ l.bottom_length }}"{% else %}—{% endif %}</b></div>
                                     {% if l.gender == 'FEMALE' and l.hip %}
@@ -889,7 +889,7 @@
                     </div>
                     <div>
                         <label class="text-[10px] text-slate-600 block font-bold">Sleeve</label>
-                        <input type="number" step="0.5" name="sleeve" id="lm_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 24">
+                        <input type="number" step="0.5" min="0" name="sleeve" id="lm_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 24">
                     </div>
                 </div>
 

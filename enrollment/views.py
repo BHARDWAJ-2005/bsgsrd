@@ -686,13 +686,13 @@ def enroll_student_view(request):
     parent_mobile = request.POST.get('parent_mobile', '').strip()
 
     # Tailoring helper
-    def parse_m(name):
+    def parse_m(name, min_val=10):
         val = request.POST.get(name, '').strip()
         if not val:
             return None
         try:
             d = Decimal(val)
-            if d < 10 or d > 60:
+            if d < min_val or d > 60:
                 raise ValueError()
             if (float(d) * 10) % 5 != 0:
                 raise ValueError()
@@ -748,15 +748,18 @@ def enroll_student_view(request):
                 student.waist = parse_m('waist')
                 student.neck = parse_m('neck')
                 student.shoulder = parse_m('shoulder')
-                student.sleeve = parse_m('sleeve')
+                student.sleeve = parse_m('sleeve', min_val=0)
                 student.shirt_length = parse_m('shirt_length')
                 student.pant_length = parse_m('pant_length')
             else:
                 student.bust = parse_m('bust')
-                student.waist = parse_m('waist')
+                waist_g = parse_m('waist_girls')
+                student.waist = waist_g if waist_g is not None else parse_m('waist')
                 student.hip = parse_m('hip')
-                student.shoulder = parse_m('shoulder')
-                student.sleeve = parse_m('sleeve')
+                shoulder_g = parse_m('shoulder_girls')
+                student.shoulder = shoulder_g if shoulder_g is not None else parse_m('shoulder')
+                sleeve_g = parse_m('sleeve_girls', min_val=0)
+                student.sleeve = sleeve_g if sleeve_g is not None else parse_m('sleeve', min_val=0)
                 student.kameez_length = parse_m('kameez_length')
                 student.salwar_length = parse_m('salwar_length')
 
@@ -812,8 +815,8 @@ def get_student_json(request, student_id):
         'chest': str(student.chest or ''),
         'waist': str(student.waist or ''),
         'neck': str(student.neck or ''),
-        'shoulder': str(student.shoulder or ''),
-        'sleeve': str(student.sleeve or ''),
+        'shoulder': str(student.shoulder) if student.shoulder is not None else '',
+        'sleeve': str(student.sleeve) if student.sleeve is not None else '',
         'shirt_length': str(student.shirt_length or ''),
         'pant_length': str(student.pant_length or ''),
         'bust': str(student.bust or ''),
@@ -1098,8 +1101,8 @@ def api_get_school_leaders(request, school_id):
             'chest_bust': float(l.chest_bust) if l.chest_bust else None,
             'waist': float(l.waist) if l.waist else None,
             'neck': float(l.neck) if l.neck else None,
-            'shoulder': float(l.shoulder) if l.shoulder else None,
-            'sleeve': float(l.sleeve) if l.sleeve else None,
+            'shoulder': float(l.shoulder) if l.shoulder is not None else None,
+            'sleeve': float(l.sleeve) if l.sleeve is not None else None,
             'top_length': float(l.top_length) if l.top_length else None,
             'bottom_length': float(l.bottom_length) if l.bottom_length else None,
             'hip': float(l.hip) if l.hip else None,

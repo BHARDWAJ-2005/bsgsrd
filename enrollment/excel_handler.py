@@ -128,8 +128,9 @@ def _parse_decimal_or_none(val, field_name, row_num, sheet_name):
         return None
     try:
         dec = Decimal(str(val).strip())
-        if dec < 10 or dec > 60:
-            raise ValueError(f"Value {dec} outside 10-60 inch range.")
+        min_val = 0 if field_name == 'sleeve' else 10
+        if dec < min_val or dec > 60:
+            raise ValueError(f"Value {dec} outside {min_val}-60 inch range.")
         if (float(dec) * 10) % 5 != 0:
             raise ValueError(f"Value {dec} must be whole or half inch (e.g. 26 or 26.5).")
         return dec
@@ -437,7 +438,7 @@ def export_school_excel(school: School) -> io.BytesIO:
                     str(s.dob) if s.dob else "", s.parent_mobile or "",
                     float(s.chest) if s.chest else "", float(s.waist) if s.waist else "",
                     float(s.neck) if s.neck else "", float(s.shoulder) if s.shoulder else "",
-                    float(s.sleeve) if s.sleeve else "", float(s.shirt_length) if s.shirt_length else "",
+                    float(s.sleeve) if s.sleeve is not None else "", float(s.shirt_length) if s.shirt_length else "",
                     float(s.pant_length) if s.pant_length else ""
                 ]
             else:
@@ -446,7 +447,7 @@ def export_school_excel(school: School) -> io.BytesIO:
                     str(s.dob) if s.dob else "", s.parent_mobile or "",
                     float(s.bust) if s.bust else "", float(s.waist) if s.waist else "",
                     float(s.hip) if s.hip else "", float(s.shoulder) if s.shoulder else "",
-                    float(s.sleeve) if s.sleeve else "", float(s.kameez_length) if s.kameez_length else "",
+                    float(s.sleeve) if s.sleeve is not None else "", float(s.kameez_length) if s.kameez_length else "",
                     float(s.salwar_length) if s.salwar_length else ""
                 ]
             for c_idx, val in enumerate(row_vals, start=1):
@@ -522,7 +523,7 @@ def export_school_excel(school: School) -> io.BytesIO:
             float(l.waist) if l.waist else "",
             float(l.neck) if l.neck else "",
             float(l.shoulder) if l.shoulder else "",
-            float(l.sleeve) if l.sleeve else "",
+            float(l.sleeve) if l.sleeve is not None else "",
             float(l.top_length) if l.top_length else "",
             float(l.bottom_length) if l.bottom_length else "",
             float(l.hip) if l.hip else ""
@@ -646,7 +647,7 @@ def export_district_consolidated_excel() -> io.BytesIO:
             float(l.waist) if l.waist else "",
             float(l.neck) if l.neck else "",
             float(l.shoulder) if l.shoulder else "",
-            float(l.sleeve) if l.sleeve else "",
+            float(l.sleeve) if l.sleeve is not None else "",
             float(l.top_length) if l.top_length else "",
             float(l.bottom_length) if l.bottom_length else "",
             float(l.hip) if l.hip else "",

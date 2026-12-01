@@ -321,7 +321,7 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         if ldr.neck and ldr.gender == 'MALE': m.append(f"Neck {ldr.neck}")
         if ldr.hip and ldr.gender == 'FEMALE': m.append(f"Hip {ldr.hip}")
         if ldr.shoulder: m.append(f"Sh {ldr.shoulder}")
-        if ldr.sleeve: m.append(f"Sleeve {ldr.sleeve}")
+        if ldr.sleeve is not None: m.append(f"Sleeve {ldr.sleeve}")
         if ldr.top_length: m.append(f"Shirt {ldr.top_length}")
         if ldr.bottom_length: m.append(f"Pant {ldr.bottom_length}")
         if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
@@ -437,7 +437,7 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
                 Paragraph(str(s.waist or ""), td_style_center),
                 Paragraph(str(s.neck or ""), td_style_center),
                 Paragraph(str(s.shoulder or ""), td_style_center),
-                Paragraph(str(s.sleeve or ""), td_style_center),
+                Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
                 Paragraph(str(s.shirt_length or ""), td_style_center),
                 Paragraph(str(s.pant_length or ""), td_style_center),
                 Paragraph(str(s.shoe_size or ""), td_style_center),
@@ -464,7 +464,7 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
                     Paragraph(str(s.waist or ""), td_style_center),
                     Paragraph(str(s.neck or ""), td_style_center),
                     Paragraph(str(s.shoulder or ""), td_style_center),
-                    Paragraph(str(s.sleeve or ""), td_style_center),
+                    Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
                     Paragraph(str(s.shirt_length or ""), td_style_center),
                     Paragraph(str(s.pant_length or ""), td_style_center),
                     Paragraph(str(s.shoe_size or ""), td_style_center),
@@ -536,7 +536,7 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
                 Paragraph(str(s.waist or ""), td_style_center),
                 Paragraph(str(s.hip or ""), td_style_center),
                 Paragraph(str(s.shoulder or ""), td_style_center),
-                Paragraph(str(s.sleeve or ""), td_style_center),
+                Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
                 Paragraph(str(s.kameez_length or ""), td_style_center),
                 Paragraph(str(s.salwar_length or ""), td_style_center),
                 Paragraph(str(s.shoe_size or ""), td_style_center),

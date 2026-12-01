@@ -254,8 +254,9 @@ class Student(models.Model):
         for field_name in measurement_fields:
             val = getattr(self, field_name)
             if val is not None:
-                if float(val) < 10 or float(val) > 60:
-                    raise ValidationError(f"Measurement for {field_name} ({val} inches) is outside plausible range (10-60 inches).")
+                min_val = 0 if field_name == 'sleeve' else 10
+                if float(val) < min_val or float(val) > 60:
+                    raise ValidationError(f"Measurement for {field_name} ({val} inches) is outside plausible range ({min_val}-60 inches).")
                 # Check 0.5 step
                 if (float(val) * 10) % 5 != 0:
                     raise ValidationError(f"Measurement {field_name} ({val}) must be in whole or 0.5 increments.")

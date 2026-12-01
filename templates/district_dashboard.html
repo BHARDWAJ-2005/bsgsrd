@@ -971,7 +971,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve (in)</label>
-                            <input type="number" step="0.5" name="sleeve" id="admin_leader_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 23">
+                            <input type="number" step="0.5" min="0" name="sleeve" id="admin_leader_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 23">
                         </div>
                     </div>
 
@@ -1143,7 +1143,7 @@ function populateLeaderEdit(leader) {
     document.getElementById('admin_leader_waist').value = leader.waist || '';
     document.getElementById('admin_leader_neck').value = leader.neck || '';
     document.getElementById('admin_leader_shoulder').value = leader.shoulder || '';
-    document.getElementById('admin_leader_sleeve').value = leader.sleeve || '';
+    document.getElementById('admin_leader_sleeve').value = (leader.sleeve !== null && leader.sleeve !== undefined) ? leader.sleeve : '';
     document.getElementById('admin_leader_top_length').value = leader.top_length || '';
     document.getElementById('admin_leader_bottom_length').value = leader.bottom_length || '';
     document.getElementById('admin_leader_hip').value = leader.hip || '';

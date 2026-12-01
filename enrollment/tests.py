@@ -1,5 +1,6 @@
 import io
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 from django.test import TestCase, Client, override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth.models import User
@@ -862,4 +863,77 @@ class BSGPlatformTests(TestCase):
                 self.assertEqual(GalleryPhoto.objects.count(), 1)
         finally:
             shutil.rmtree(temp_media, ignore_errors=True)
+
+    def test_sleeve_measurement_from_zero_inches(self):
+        """Verify sleeve measurement accepts values from 0 inches upward (including <10 and >35) and rejects negative."""
+        # 1. Model clean() allows 0.0, 7.5, and 40.0 for sleeve, while rejecting negative -0.5
+        s = Student(
+            school=self.coed_school,
+            gender="BOY",
+            name="Short Sleeve Scout",
+            father_name="Parent",
+            class_level=8,
+            height_cm=Decimal("145.0"),
+            uniform_size="32",
+            shoe_size="6",
+            detail_level=StudentDetailLevel.BRIEF,
+            sleeve=Decimal("0.0"),
+        )
+        s.full_clean()
+        s.save()
+
+        s.sleeve = Decimal("7.5")
+        s.full_clean()
+
+        s.sleeve = Decimal("40.0")
+        s.full_clean()
+
+        s.sleeve = Decimal("-0.5")
+        with self.assertRaises(ValidationError):
+            s.full_clean()
+
+        # 2. Enrollment form & JSON endpoint preserve 0.0 and sub-10 sleeve values (boys and girls)
+        self.client.login(username="36170100101", password="BSG@Sangareddy2026")
+        res_boy = self.client.post(reverse('enroll_student'), {
+            'gender': 'BOY',
+            'name': 'Zero Sleeve Boy',
+            'father_name': 'Father A',
+            'class_level': '8',
+            'height_cm': '145.0',
+            'uniform_size': '32',
+            'shoe_size': '6',
+            'detail_level': 'BRIEF',
+            'sleeve': '0',
+        })
+        self.assertEqual(res_boy.status_code, 200)
+        boy = Student.objects.get(name='Zero Sleeve Boy')
+        self.assertEqual(boy.sleeve, Decimal('0.0'))
+
+        res_json = self.client.get(reverse('get_student_json', kwargs={'student_id': boy.id}))
+        self.assertEqual(res_json.json()['student']['sleeve'], '0.0')
+
+        res_girl = self.client.post(reverse('enroll_student'), {
+            'gender': 'GIRL',
+            'name': 'Half Sleeve Girl',
+            'father_name': 'Father B',
+            'class_level': '8',
+            'height_cm': '142.0',
+            'uniform_size': '30',
+            'shoe_size': '5',
+            'detail_level': 'BRIEF',
+            'sleeve_girls': '7.5',
+        })
+        self.assertEqual(res_girl.status_code, 200)
+        girl = Student.objects.get(name='Half Sleeve Girl')
+        self.assertEqual(girl.sleeve, Decimal('7.5'))
+
+        # 3. Excel export & PDF generation handle 0.0 sleeve properly
+        wb = openpyxl.load_workbook(export_school_excel(self.coed_school))
+        ws_boys = wb['Boys Enrollment']
+        exported_sleeves = [ws_boys.cell(row=r, column=13).value for r in range(3, ws_boys.max_row + 1)]
+        self.assertIn(0.0, exported_sleeves)
+
+        pdf_bytes = generate_school_pdf_report(self.coed_school).getvalue()
+        self.assertTrue(pdf_bytes.startswith(b"%PDF"))
+
 
