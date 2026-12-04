@@ -318,8 +318,6 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         if ldr.height_cm is not None: m.append(f"Ht {ldr.height_cm}cm")
         if ldr.gender == 'FEMALE':
             if ldr.saree_length: m.append(f"Saree {ldr.saree_length}")
-            if ldr.petticoat_length is not None: m.append(f"Petticoat Len {ldr.petticoat_length}")
-            if ldr.petticoat_waist is not None: m.append(f"Petticoat W {ldr.petticoat_waist}")
             if ldr.blouse_bust is not None: m.append(f"Blouse Bust {ldr.blouse_bust}")
             if ldr.blouse_waist is not None: m.append(f"Blouse Waist {ldr.blouse_waist}")
             if ldr.blouse_shoulder is not None: m.append(f"Blouse Sh {ldr.blouse_shoulder}")

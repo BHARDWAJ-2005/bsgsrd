@@ -981,8 +981,6 @@ class BSGPlatformTests(TestCase):
             'shoe_size': '6',
             'height_cm': '158.0',
             'saree_length': '6.2m',
-            'petticoat_length': '38.0',
-            'petticoat_waist': '31.0',
             'blouse_bust': '36.5',
             'blouse_waist': '30.5',
             'blouse_shoulder': '14.5',
@@ -998,8 +996,6 @@ class BSGPlatformTests(TestCase):
 
         # New Saree & Blouse fields saved
         self.assertEqual(female_leader.saree_length, '6.2m')
-        self.assertEqual(female_leader.petticoat_length, Decimal('38.0'))
-        self.assertEqual(female_leader.petticoat_waist, Decimal('31.0'))
         self.assertEqual(female_leader.blouse_bust, Decimal('36.5'))
         self.assertEqual(female_leader.blouse_waist, Decimal('30.5'))
         self.assertEqual(female_leader.blouse_shoulder, Decimal('14.5'))

@@ -955,8 +955,6 @@ def _apply_leader_measurements_from_post(leader, post_data):
     leader.height_cm = parse_dec('height_cm')
     if leader.gender == 'FEMALE':
         leader.saree_length = post_data.get('saree_length', '').strip()
-        leader.petticoat_length = parse_dec('petticoat_length')
-        leader.petticoat_waist = parse_dec('petticoat_waist')
         leader.blouse_bust = parse_dec('blouse_bust')
         leader.blouse_waist = parse_dec('blouse_waist')
         leader.blouse_shoulder = parse_dec('blouse_shoulder')
@@ -1137,8 +1135,6 @@ def api_get_school_leaders(request, school_id):
             'bottom_length': float(l.bottom_length) if l.bottom_length is not None else None,
             'hip': float(l.hip) if l.hip is not None else None,
             'saree_length': l.saree_length,
-            'petticoat_length': float(l.petticoat_length) if l.petticoat_length is not None else None,
-            'petticoat_waist': float(l.petticoat_waist) if l.petticoat_waist is not None else None,
             'blouse_bust': float(l.blouse_bust) if l.blouse_bust is not None else None,
             'blouse_waist': float(l.blouse_waist) if l.blouse_waist is not None else None,
             'blouse_shoulder': float(l.blouse_shoulder) if l.blouse_shoulder is not None else None,

@@ -664,8 +664,6 @@
                                 bottom_length: "{% if l.bottom_length is not None %}{{ l.bottom_length }}{% endif %}",
                                 hip: "{% if l.hip is not None %}{{ l.hip }}{% endif %}",
                                 saree_length: "{{ l.saree_length|default:''|escapejs }}",
-                                petticoat_length: "{% if l.petticoat_length is not None %}{{ l.petticoat_length }}{% endif %}",
-                                petticoat_waist: "{% if l.petticoat_waist is not None %}{{ l.petticoat_waist }}{% endif %}",
                                 blouse_bust: "{% if l.blouse_bust is not None %}{{ l.blouse_bust }}{% endif %}",
                                 blouse_waist: "{% if l.blouse_waist is not None %}{{ l.blouse_waist }}{% endif %}",
                                 blouse_shoulder: "{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}{% endif %}",
@@ -728,8 +726,6 @@
                                         <div><span class="text-slate-500">Shoe Size:</span> <b class="text-slate-800">{% if l.shoe_size %}Size {{ l.shoe_size }}{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Height:</span> <b class="text-slate-800">{% if l.height_cm is not None %}{{ l.height_cm }} cm{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Saree Length:</span> <b class="text-emerald-900">{% if l.saree_length %}{{ l.saree_length }}{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Petticoat Length:</span> <b class="text-slate-800">{% if l.petticoat_length is not None %}{{ l.petticoat_length }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Petticoat Waist:</span> <b class="text-slate-800">{% if l.petticoat_waist is not None %}{{ l.petticoat_waist }}"{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Blouse Bust:</span> <b class="text-slate-800">{% if l.blouse_bust is not None %}{{ l.blouse_bust }}"{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Blouse Waist:</span> <b class="text-slate-800">{% if l.blouse_waist is not None %}{{ l.blouse_waist }}"{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Blouse Shoulder:</span> <b class="text-slate-800">{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}"{% else %}—{% endif %}</b></div>
@@ -996,26 +992,16 @@
                 <!-- FEMALE: Saree & Blouse Measurements ONLY -->
                 <div id="lm_female_measurements" class="hidden space-y-3">
                     <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg space-y-2">
-                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree &amp; Petticoat (Inskirt)</div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Saree Length</label>
-                                <select name="saree_length" id="lm_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
-                                    <option value="">Select Saree Length</option>
-                                    <option value="5.5m">5.5 m (Standard Saree)</option>
-                                    <option value="6.0m">6.0 m</option>
-                                    <option value="6.2m">6.2 m (With Blouse Piece)</option>
-                                    <option value="6.5m">6.5 m</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Petticoat Length (in)</label>
-                                <input type="number" step="0.5" min="0" name="petticoat_length" id="lm_petticoat_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Petticoat Waist (in)</label>
-                                <input type="number" step="0.5" min="0" name="petticoat_waist" id="lm_petticoat_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
-                            </div>
+                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree Details</div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold">Saree Length</label>
+                            <select name="saree_length" id="lm_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                <option value="">Select Saree Length</option>
+                                <option value="5.5m">5.5 m (Standard Saree)</option>
+                                <option value="6.0m">6.0 m</option>
+                                <option value="6.2m">6.2 m (With Blouse Piece)</option>
+                                <option value="6.5m">6.5 m</option>
+                            </select>
                         </div>
                     </div>
 

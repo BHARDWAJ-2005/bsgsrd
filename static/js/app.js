@@ -401,8 +401,6 @@ function openSchoolLeaderEditObject(l) {
 
     // Female Saree & Blouse fields
     setVal('lm_saree_length', l.saree_length);
-    setVal('lm_petticoat_length', l.petticoat_length);
-    setVal('lm_petticoat_waist', l.petticoat_waist);
     setVal('lm_blouse_bust', l.blouse_bust);
     setVal('lm_blouse_waist', l.blouse_waist);
     setVal('lm_blouse_shoulder', l.blouse_shoulder);
@@ -470,7 +468,7 @@ function openAppointLeaderModal() {
         'lm_uniform_size', 'lm_shoe_size', 'lm_height_cm',
         'lm_chest_bust', 'lm_waist', 'lm_neck', 'lm_shoulder', 'lm_sleeve',
         'lm_top_length', 'lm_bottom_length', 'lm_hip',
-        'lm_saree_length', 'lm_petticoat_length', 'lm_petticoat_waist',
+        'lm_saree_length',
         'lm_blouse_bust', 'lm_blouse_waist', 'lm_blouse_shoulder', 'lm_blouse_length',
         'lm_blouse_sleeve_length', 'lm_blouse_sleeve_round', 'lm_blouse_armhole',
         'lm_blouse_front_neck', 'lm_blouse_back_neck'
