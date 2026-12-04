@@ -316,7 +316,16 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
             return ""
         m = []
         if ldr.height_cm is not None: m.append(f"Ht {ldr.height_cm}cm")
-        if ldr.gender == 'FEMALE':
+        if ldr.gender == 'FEMALE' and ldr.female_uniform_style == 'SHIRT_PANT':
+            if ldr.chest_bust is not None: m.append(f"Bust {ldr.chest_bust}")
+            if ldr.waist is not None: m.append(f"Waist {ldr.waist}")
+            if ldr.shoulder is not None: m.append(f"Sh {ldr.shoulder}")
+            if ldr.sleeve is not None: m.append(f"Sleeve {ldr.sleeve}")
+            if ldr.top_length is not None: m.append(f"Shirt {ldr.top_length}")
+            if ldr.bottom_length is not None: m.append(f"Pant {ldr.bottom_length}")
+            if ldr.hip is not None: m.append(f"Hip {ldr.hip}")
+            if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
+        elif ldr.gender == 'FEMALE':
             if ldr.saree_length: m.append(f"Saree {ldr.saree_length}")
             if ldr.blouse_bust is not None: m.append(f"Blouse Bust {ldr.blouse_bust}")
             if ldr.blouse_waist is not None: m.append(f"Blouse Waist {ldr.blouse_waist}")

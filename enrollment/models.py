@@ -274,11 +274,21 @@ class UnitLeader(models.Model):
         ('MALE', 'Male'),
         ('FEMALE', 'Female'),
     ]
+    FEMALE_UNIFORM_STYLE_CHOICES = [
+        ('SAREE', 'Saree & Blouse'),
+        ('SHIRT_PANT', 'Shirt & Pant'),
+    ]
 
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='unit_leaders')
     role = models.CharField(max_length=30, choices=LeaderRole.choices)
     name = models.CharField(max_length=120)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES)
+    female_uniform_style = models.CharField(
+        max_length=15,
+        choices=FEMALE_UNIFORM_STYLE_CHOICES,
+        default='SAREE',
+        blank=True,
+    )
     mobile = models.CharField(max_length=15, blank=True)
     designation = models.CharField(max_length=100, blank=True)
     is_frozen = models.BooleanField(default=True)
@@ -325,8 +335,8 @@ class UnitLeader(models.Model):
 
     @property
     def has_legacy_shirt_pant_measurements(self):
-        """True if a female unit leader still has previously entered shirt/pant measurements."""
-        if self.gender != 'FEMALE':
+        """True if a female unit leader on Saree mode still has previously entered shirt/pant measurements."""
+        if self.gender != 'FEMALE' or self.female_uniform_style == 'SHIRT_PANT':
             return False
         return any(getattr(self, f) is not None for f in self.LEGACY_SHIRT_PANT_FIELDS)
 

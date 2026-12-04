@@ -954,16 +954,31 @@ def _apply_leader_measurements_from_post(leader, post_data):
 
     leader.height_cm = parse_dec('height_cm')
     if leader.gender == 'FEMALE':
-        leader.saree_length = post_data.get('saree_length', '').strip()
-        leader.blouse_bust = parse_dec('blouse_bust')
-        leader.blouse_waist = parse_dec('blouse_waist')
-        leader.blouse_shoulder = parse_dec('blouse_shoulder')
-        leader.blouse_length = parse_dec('blouse_length')
-        leader.blouse_sleeve_length = parse_dec('blouse_sleeve_length')
-        leader.blouse_sleeve_round = parse_dec('blouse_sleeve_round')
-        leader.blouse_armhole = parse_dec('blouse_armhole')
-        leader.blouse_front_neck = parse_dec('blouse_front_neck')
-        leader.blouse_back_neck = parse_dec('blouse_back_neck')
+        style = post_data.get('female_uniform_style', '').strip()
+        if style in ('SAREE', 'SHIRT_PANT'):
+            leader.female_uniform_style = style
+        elif not leader.female_uniform_style:
+            leader.female_uniform_style = 'SAREE'
+
+        if leader.female_uniform_style == 'SHIRT_PANT':
+            leader.chest_bust = parse_dec('chest_bust')
+            leader.waist = parse_dec('waist')
+            leader.shoulder = parse_dec('shoulder')
+            leader.sleeve = parse_dec('sleeve')
+            leader.top_length = parse_dec('top_length')
+            leader.bottom_length = parse_dec('bottom_length')
+            leader.hip = parse_dec('hip')
+        else:
+            leader.saree_length = post_data.get('saree_length', '').strip()
+            leader.blouse_bust = parse_dec('blouse_bust')
+            leader.blouse_waist = parse_dec('blouse_waist')
+            leader.blouse_shoulder = parse_dec('blouse_shoulder')
+            leader.blouse_length = parse_dec('blouse_length')
+            leader.blouse_sleeve_length = parse_dec('blouse_sleeve_length')
+            leader.blouse_sleeve_round = parse_dec('blouse_sleeve_round')
+            leader.blouse_armhole = parse_dec('blouse_armhole')
+            leader.blouse_front_neck = parse_dec('blouse_front_neck')
+            leader.blouse_back_neck = parse_dec('blouse_back_neck')
     else:
         leader.chest_bust = parse_dec('chest_bust')
         leader.waist = parse_dec('waist')
@@ -1120,6 +1135,7 @@ def api_get_school_leaders(request, school_id):
             'role_display': l.get_role_display(),
             'name': l.name,
             'gender': l.gender,
+            'female_uniform_style': l.female_uniform_style or 'SAREE',
             'mobile': l.mobile,
             'designation': l.designation,
             'email': l.email,

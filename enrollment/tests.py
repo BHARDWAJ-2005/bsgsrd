@@ -1053,5 +1053,35 @@ class BSGPlatformTests(TestCase):
         self.assertEqual(female_leader.blouse_length, Decimal('14.0'))
         self.assertEqual(female_leader.height_cm, Decimal('158.0'))
 
+        # 7. Female unit leader can also choose Shirt & Pant option instead of Saree & Blouse
+        res_shirt_pant = self.client.post(reverse('save_leader'), {
+            'school_id': self.coed_school.id,
+            'leader_id': female_leader.id,
+            'role': 'GUIDE_CAPTAIN',
+            'name': 'P. Lakshmi',
+            'gender': 'FEMALE',
+            'female_uniform_style': 'SHIRT_PANT',
+            'uniform_size': '38',
+            'shoe_size': '6',
+            'height_cm': '158.0',
+            'chest_bust': '36.0',
+            'waist': '30.0',
+            'shoulder': '15.0',
+            'sleeve': '21.0',
+            'top_length': '26.5',
+            'bottom_length': '38.0',
+            'hip': '38.0',
+        })
+        self.assertEqual(res_shirt_pant.status_code, 302)
+        female_leader.refresh_from_db()
+        self.assertEqual(female_leader.female_uniform_style, 'SHIRT_PANT')
+        self.assertFalse(female_leader.has_legacy_shirt_pant_measurements)
+        self.assertEqual(female_leader.top_length, Decimal('26.5'))
+        self.assertEqual(female_leader.hip, Decimal('38.0'))
+        res_dash_sp = self.client.get(reverse('school_dashboard'))
+        self.assertContains(res_dash_sp, 'Shirt &amp; Pant Measurements')
+        pdf_sp = generate_school_pdf_report(self.coed_school).getvalue()
+        self.assertTrue(pdf_sp.startswith(b"%PDF"))
+
 
 

@@ -323,20 +323,57 @@ function syncGenderFromRole(role) {
 }
 
 function handleGenderSwitch(gender) {
-    const maleBox = document.getElementById('lm_male_measurements');
-    const femaleBox = document.getElementById('lm_female_measurements');
-    const heading = document.getElementById('lm_meas_heading');
-    const legacyBox = document.getElementById('lm_legacy_box');
+    const styleBox = document.getElementById('lm_female_style_box');
+    const styleSelect = document.getElementById('lm_female_uniform_style');
 
     if (gender === 'FEMALE') {
-        if (maleBox) maleBox.classList.add('hidden');
-        if (femaleBox) femaleBox.classList.remove('hidden');
-        if (heading) heading.textContent = 'Saree & Blouse Measurements';
+        if (styleBox) styleBox.classList.remove('hidden');
+        const style = styleSelect ? (styleSelect.value || 'SAREE') : 'SAREE';
+        handleFemaleStyleSwitch(style);
     } else {
+        if (styleBox) styleBox.classList.add('hidden');
+        const maleBox = document.getElementById('lm_male_measurements');
+        const femaleBox = document.getElementById('lm_female_measurements');
+        const heading = document.getElementById('lm_meas_heading');
+        const legacyBox = document.getElementById('lm_legacy_box');
+        const chestLbl = document.getElementById('lm_chest_bust_lbl');
+        const neckBox = document.getElementById('lm_neck_box');
+        const hipBox = document.getElementById('lm_hip_box');
+
         if (maleBox) maleBox.classList.remove('hidden');
         if (femaleBox) femaleBox.classList.add('hidden');
         if (heading) heading.textContent = 'Tailoring Measurements (Inches)';
         if (legacyBox) legacyBox.classList.add('hidden');
+        if (chestLbl) chestLbl.textContent = 'Chest';
+        if (neckBox) neckBox.classList.remove('hidden');
+        if (hipBox) hipBox.classList.add('hidden');
+    }
+}
+
+function handleFemaleStyleSwitch(style) {
+    const maleBox = document.getElementById('lm_male_measurements');
+    const femaleBox = document.getElementById('lm_female_measurements');
+    const heading = document.getElementById('lm_meas_heading');
+    const legacyBox = document.getElementById('lm_legacy_box');
+    const chestLbl = document.getElementById('lm_chest_bust_lbl');
+    const neckBox = document.getElementById('lm_neck_box');
+    const hipBox = document.getElementById('lm_hip_box');
+
+    if (style === 'SHIRT_PANT') {
+        if (maleBox) maleBox.classList.remove('hidden');
+        if (femaleBox) femaleBox.classList.add('hidden');
+        if (heading) heading.textContent = 'Female Shirt & Pant Measurements (Inches)';
+        if (legacyBox) legacyBox.classList.add('hidden');
+        if (chestLbl) chestLbl.textContent = 'Bust';
+        if (neckBox) neckBox.classList.add('hidden');
+        if (hipBox) hipBox.classList.remove('hidden');
+    } else {
+        if (maleBox) maleBox.classList.add('hidden');
+        if (femaleBox) femaleBox.classList.remove('hidden');
+        if (heading) heading.textContent = 'Saree & Blouse Measurements';
+        if (legacyBox && window._currentLeaderHasLegacy) {
+            legacyBox.classList.remove('hidden');
+        }
     }
 }
 
@@ -382,6 +419,7 @@ function openSchoolLeaderEditObject(l) {
     setVal('lm_name', l.name);
     setVal('lm_role', l.role);
     setVal('lm_gender', l.gender);
+    setVal('lm_female_uniform_style', l.female_uniform_style || 'SAREE');
     setVal('lm_designation', l.designation);
     setVal('lm_mobile', l.mobile);
     setVal('lm_email', l.email);
@@ -411,12 +449,13 @@ function openSchoolLeaderEditObject(l) {
     setVal('lm_blouse_front_neck', l.blouse_front_neck);
     setVal('lm_blouse_back_neck', l.blouse_back_neck);
 
+    window._currentLeaderHasLegacy = !!(l.gender === 'FEMALE' && l.has_legacy_shirt_pant);
     handleGenderSwitch(l.gender || 'MALE');
 
     const legacyBox = document.getElementById('lm_legacy_box');
     const legacySummary = document.getElementById('lm_legacy_summary');
     if (legacyBox && legacySummary) {
-        if (l.gender === 'FEMALE' && l.has_legacy_shirt_pant) {
+        if (window._currentLeaderHasLegacy && (l.female_uniform_style || 'SAREE') !== 'SHIRT_PANT') {
             legacySummary.innerHTML = formatLegacyLeaderSummary(l);
             legacyBox.classList.remove('hidden');
         } else {
@@ -474,6 +513,9 @@ function openAppointLeaderModal() {
         'lm_blouse_front_neck', 'lm_blouse_back_neck'
     ].forEach(clearField);
 
+    window._currentLeaderHasLegacy = false;
+    const styleEl = document.getElementById('lm_female_uniform_style');
+    if (styleEl) styleEl.value = 'SAREE';
     const legacyBox = document.getElementById('lm_legacy_box');
     if (legacyBox) legacyBox.classList.add('hidden');
 
