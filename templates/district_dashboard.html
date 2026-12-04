@@ -999,60 +999,26 @@
                         <input type="hidden" name="hip" id="admin_leader_hip">
                     </div>
 
-                    <!-- FEMALE: Saree & Blouse Measurements ONLY -->
+                    <!-- FEMALE: Blouse / (UPPER) Measurements ONLY when Saree selected -->
                     <div id="admin_female_measurements" class="hidden space-y-3">
-                        <div class="p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg space-y-2">
-                            <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree Details</div>
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Saree Length</label>
-                                <select name="saree_length" id="admin_leader_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
-                                    <option value="">Select Saree Length</option>
-                                    <option value="5.5m">5.5 m (Standard Saree)</option>
-                                    <option value="6.0m">6.0 m</option>
-                                    <option value="6.2m">6.2 m (With Blouse Piece)</option>
-                                    <option value="6.5m">6.5 m</option>
-                                </select>
-                            </div>
-                        </div>
-
                         <div class="p-2.5 bg-white border border-emerald-200 rounded-lg space-y-2">
-                            <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse Tailoring Measurements (Inches)</div>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse / (UPPER) Measurements (Inches)</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Bust (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_bust" id="admin_leader_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Blouse Waist (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_waist" id="admin_leader_blouse_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 30">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shoulder (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_shoulder" id="admin_leader_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Blouse Length (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_length" id="admin_leader_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve Length (in)</label>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve (inches)</label>
                                     <input type="number" step="0.5" min="0" name="blouse_sleeve_length" id="admin_leader_blouse_sleeve_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6 or 9">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve Round (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_sleeve_round" id="admin_leader_blouse_sleeve_round" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 11">
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Bust (inches)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_bust" id="admin_leader_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Armhole (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_armhole" id="admin_leader_blouse_armhole" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shoulder (inches)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_shoulder" id="admin_leader_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Front Neck Depth (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_front_neck" id="admin_leader_blouse_front_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6.5">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Back Neck Depth (in)</label>
-                                    <input type="number" step="0.5" min="0" name="blouse_back_neck" id="admin_leader_blouse_back_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 8">
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Length (inches)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_length" id="admin_leader_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
                                 </div>
                             </div>
                         </div>
@@ -1181,10 +1147,10 @@ function openAdminLeaderModal(schoolId, schoolName) {
                     if (l.shoe_size) measList.push(`Shoe: <b>${l.shoe_size}</b>`);
                     if (l.height_cm) measList.push(`Ht: <b>${l.height_cm}cm</b>`);
                     if (l.gender === 'FEMALE' && l.female_uniform_style !== 'SHIRT_PANT') {
-                        if (l.saree_length) measList.push(`Saree: <b>${l.saree_length}</b>`);
-                        if (l.blouse_bust) measList.push(`Blouse Bust: <b>${l.blouse_bust}"</b>`);
-                        if (l.blouse_waist) measList.push(`Blouse W: <b>${l.blouse_waist}"</b>`);
-                        if (l.blouse_length) measList.push(`Blouse Len: <b>${l.blouse_length}"</b>`);
+                        if (l.blouse_sleeve_length !== null && l.blouse_sleeve_length !== undefined) measList.push(`Sleeve: <b>${l.blouse_sleeve_length}"</b>`);
+                        if (l.blouse_bust !== null && l.blouse_bust !== undefined) measList.push(`Bust: <b>${l.blouse_bust}"</b>`);
+                        if (l.blouse_shoulder !== null && l.blouse_shoulder !== undefined) measList.push(`Shoulder: <b>${l.blouse_shoulder}"</b>`);
+                        if (l.blouse_length !== null && l.blouse_length !== undefined) measList.push(`Length: <b>${l.blouse_length}"</b>`);
                     } else {
                         if (l.chest_bust) measList.push(`${l.gender === 'FEMALE' ? 'Bust' : 'Chest'}: <b>${l.chest_bust}"</b>`);
                         if (l.waist) measList.push(`W: <b>${l.waist}"</b>`);
@@ -1292,16 +1258,10 @@ function populateLeaderEdit(leader) {
     setNum('admin_leader_bottom_length', leader.bottom_length);
     setNum('admin_leader_hip', leader.hip);
 
-    document.getElementById('admin_leader_saree_length').value = leader.saree_length || '';
+    setNum('admin_leader_blouse_sleeve_length', leader.blouse_sleeve_length);
     setNum('admin_leader_blouse_bust', leader.blouse_bust);
-    setNum('admin_leader_blouse_waist', leader.blouse_waist);
     setNum('admin_leader_blouse_shoulder', leader.blouse_shoulder);
     setNum('admin_leader_blouse_length', leader.blouse_length);
-    setNum('admin_leader_blouse_sleeve_length', leader.blouse_sleeve_length);
-    setNum('admin_leader_blouse_sleeve_round', leader.blouse_sleeve_round);
-    setNum('admin_leader_blouse_armhole', leader.blouse_armhole);
-    setNum('admin_leader_blouse_front_neck', leader.blouse_front_neck);
-    setNum('admin_leader_blouse_back_neck', leader.blouse_back_neck);
 
     window._adminCurrentLeaderHasLegacy = !!(leader.gender === 'FEMALE' && leader.has_legacy_shirt_pant);
     handleAdminLeaderGenderSwitch(leader.gender || 'MALE');
@@ -1361,16 +1321,10 @@ function resetAdminLeaderForm() {
     document.getElementById('admin_leader_top_length').value = '';
     document.getElementById('admin_leader_bottom_length').value = '';
     document.getElementById('admin_leader_hip').value = '';
-    document.getElementById('admin_leader_saree_length').value = '';
+    document.getElementById('admin_leader_blouse_sleeve_length').value = '';
     document.getElementById('admin_leader_blouse_bust').value = '';
-    document.getElementById('admin_leader_blouse_waist').value = '';
     document.getElementById('admin_leader_blouse_shoulder').value = '';
     document.getElementById('admin_leader_blouse_length').value = '';
-    document.getElementById('admin_leader_blouse_sleeve_length').value = '';
-    document.getElementById('admin_leader_blouse_sleeve_round').value = '';
-    document.getElementById('admin_leader_blouse_armhole').value = '';
-    document.getElementById('admin_leader_blouse_front_neck').value = '';
-    document.getElementById('admin_leader_blouse_back_neck').value = '';
     window._adminCurrentLeaderHasLegacy = false;
     const styleEl = document.getElementById('admin_leader_female_style');
     if (styleEl) styleEl.value = 'SAREE';

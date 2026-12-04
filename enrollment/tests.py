@@ -962,15 +962,15 @@ class BSGPlatformTests(TestCase):
         )
         self.assertTrue(female_leader.has_legacy_shirt_pant_measurements)
 
-        # 1. School logs in and sees Saree & Blouse section + preserved legacy notice with delete button
+        # 1. School logs in and sees Blouse / (UPPER) section + preserved legacy notice with delete button
         self.client.login(username="36170100101", password="BSG@Sangareddy2026")
         res_dash = self.client.get(reverse('school_dashboard'))
         self.assertEqual(res_dash.status_code, 200)
-        self.assertContains(res_dash, 'Saree &amp; Blouse Measurements')
+        self.assertContains(res_dash, 'Blouse / (UPPER)')
         self.assertContains(res_dash, 'Previous Shirt &amp; Pant Measurements')
         self.assertContains(res_dash, 'Delete Previous Measurements')
 
-        # 2. School saves new Saree & Blouse measurements -> legacy shirt/pant data MUST NOT be wiped
+        # 2. School saves new Blouse / (UPPER) measurements -> legacy shirt/pant data MUST NOT be wiped
         res_save = self.client.post(reverse('save_leader'), {
             'school_id': self.coed_school.id,
             'leader_id': female_leader.id,
@@ -980,31 +980,19 @@ class BSGPlatformTests(TestCase):
             'uniform_size': '38',
             'shoe_size': '6',
             'height_cm': '158.0',
-            'saree_length': '6.2m',
+            'blouse_sleeve_length': '7.5',
             'blouse_bust': '36.5',
-            'blouse_waist': '30.5',
             'blouse_shoulder': '14.5',
             'blouse_length': '14.0',
-            'blouse_sleeve_length': '7.5',
-            'blouse_sleeve_round': '11.5',
-            'blouse_armhole': '15.0',
-            'blouse_front_neck': '6.5',
-            'blouse_back_neck': '8.0',
         })
         self.assertEqual(res_save.status_code, 302)
         female_leader.refresh_from_db()
 
-        # New Saree & Blouse fields saved
-        self.assertEqual(female_leader.saree_length, '6.2m')
+        # New Blouse / (UPPER) fields saved
+        self.assertEqual(female_leader.blouse_sleeve_length, Decimal('7.5'))
         self.assertEqual(female_leader.blouse_bust, Decimal('36.5'))
-        self.assertEqual(female_leader.blouse_waist, Decimal('30.5'))
         self.assertEqual(female_leader.blouse_shoulder, Decimal('14.5'))
         self.assertEqual(female_leader.blouse_length, Decimal('14.0'))
-        self.assertEqual(female_leader.blouse_sleeve_length, Decimal('7.5'))
-        self.assertEqual(female_leader.blouse_sleeve_round, Decimal('11.5'))
-        self.assertEqual(female_leader.blouse_armhole, Decimal('15.0'))
-        self.assertEqual(female_leader.blouse_front_neck, Decimal('6.5'))
-        self.assertEqual(female_leader.blouse_back_neck, Decimal('8.0'))
 
         # Old Shirt & Pant measurements still preserved untouched
         self.assertTrue(female_leader.has_legacy_shirt_pant_measurements)
@@ -1012,22 +1000,27 @@ class BSGPlatformTests(TestCase):
         self.assertEqual(female_leader.bottom_length, Decimal('38.0'))
         self.assertEqual(female_leader.sleeve, Decimal('21.0'))
 
-        # 3. API returns saree/blouse fields + legacy flag
+        # 3. API returns blouse fields + legacy flag
         api_res = self.client.get(reverse('api_get_school_leaders', kwargs={'school_id': self.coed_school.id}))
         self.assertEqual(api_res.status_code, 200)
         ldr_json = api_res.json()['leaders'][0]
-        self.assertEqual(ldr_json['saree_length'], '6.2m')
+        self.assertEqual(ldr_json['blouse_sleeve_length'], 7.5)
         self.assertEqual(ldr_json['blouse_bust'], 36.5)
+        self.assertEqual(ldr_json['blouse_shoulder'], 14.5)
+        self.assertEqual(ldr_json['blouse_length'], 14.0)
         self.assertTrue(ldr_json['has_legacy_shirt_pant'])
 
-        # 4. Excel export includes Saree & Blouse columns, PDF builds cleanly
+        # 4. Excel export includes only the 4 Blouse/(UPPER) columns, PDF builds cleanly
         wb = openpyxl.load_workbook(export_school_excel(self.coed_school))
         ws_lead = wb['Unit Leaders']
         headers = [ws_lead.cell(row=1, column=c).value for c in range(1, ws_lead.max_column + 1)]
-        self.assertIn('Saree Length', headers)
+        self.assertNotIn('Saree Length', headers)
+        self.assertIn('Blouse Sleeve (in)', headers)
         self.assertIn('Blouse Bust (in)', headers)
-        saree_col = headers.index('Saree Length') + 1
-        self.assertEqual(ws_lead.cell(row=2, column=saree_col).value, '6.2m')
+        self.assertIn('Blouse Shoulder (in)', headers)
+        self.assertIn('Blouse Length (in)', headers)
+        bust_col = headers.index('Blouse Bust (in)') + 1
+        self.assertEqual(ws_lead.cell(row=2, column=bust_col).value, 36.5)
         pdf_bytes = generate_school_pdf_report(self.coed_school).getvalue()
         self.assertTrue(pdf_bytes.startswith(b"%PDF"))
 
@@ -1036,7 +1029,7 @@ class BSGPlatformTests(TestCase):
         res_unauth = self.client.post(reverse('delete_leader_legacy_measurements', kwargs={'leader_id': female_leader.id}))
         self.assertEqual(res_unauth.status_code, 404)
 
-        # 6. Own school explicitly deletes previous shirt & pant measurements -> only legacy cleared, Saree & Blouse preserved
+        # 6. Own school explicitly deletes previous shirt & pant measurements -> only legacy cleared, Blouse/(UPPER) preserved
         self.client.login(username="36170100101", password="BSG@Sangareddy2026")
         res_del = self.client.post(reverse('delete_leader_legacy_measurements', kwargs={'leader_id': female_leader.id}))
         self.assertEqual(res_del.status_code, 302)
@@ -1047,9 +1040,10 @@ class BSGPlatformTests(TestCase):
         self.assertIsNone(female_leader.bottom_length)
         self.assertIsNone(female_leader.chest_bust)
         self.assertIsNone(female_leader.sleeve)
-        # Saree & Blouse measurements remain completely intact
-        self.assertEqual(female_leader.saree_length, '6.2m')
+        # Blouse / (UPPER) measurements remain completely intact
+        self.assertEqual(female_leader.blouse_sleeve_length, Decimal('7.5'))
         self.assertEqual(female_leader.blouse_bust, Decimal('36.5'))
+        self.assertEqual(female_leader.blouse_shoulder, Decimal('14.5'))
         self.assertEqual(female_leader.blouse_length, Decimal('14.0'))
         self.assertEqual(female_leader.height_cm, Decimal('158.0'))
 

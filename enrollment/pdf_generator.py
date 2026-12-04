@@ -326,16 +326,10 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
             if ldr.hip is not None: m.append(f"Hip {ldr.hip}")
             if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
         elif ldr.gender == 'FEMALE':
-            if ldr.saree_length: m.append(f"Saree {ldr.saree_length}")
+            if ldr.blouse_sleeve_length is not None: m.append(f"Blouse Sleeve {ldr.blouse_sleeve_length}")
             if ldr.blouse_bust is not None: m.append(f"Blouse Bust {ldr.blouse_bust}")
-            if ldr.blouse_waist is not None: m.append(f"Blouse Waist {ldr.blouse_waist}")
             if ldr.blouse_shoulder is not None: m.append(f"Blouse Sh {ldr.blouse_shoulder}")
             if ldr.blouse_length is not None: m.append(f"Blouse Len {ldr.blouse_length}")
-            if ldr.blouse_sleeve_length is not None: m.append(f"Blouse Sleeve {ldr.blouse_sleeve_length}")
-            if ldr.blouse_sleeve_round is not None: m.append(f"Sleeve Rd {ldr.blouse_sleeve_round}")
-            if ldr.blouse_armhole is not None: m.append(f"Armhole {ldr.blouse_armhole}")
-            if ldr.blouse_front_neck is not None: m.append(f"F.Neck {ldr.blouse_front_neck}")
-            if ldr.blouse_back_neck is not None: m.append(f"B.Neck {ldr.blouse_back_neck}")
             if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
             if ldr.has_legacy_shirt_pant_measurements:
                 prev = []

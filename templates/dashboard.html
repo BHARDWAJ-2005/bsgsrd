@@ -726,16 +726,10 @@
                                         <div><span class="text-slate-500">Uniform / Blouse Size:</span> <b class="text-blue-900">{% if l.uniform_size %}Size {{ l.uniform_size }}{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Shoe Size:</span> <b class="text-slate-800">{% if l.shoe_size %}Size {{ l.shoe_size }}{% else %}—{% endif %}</b></div>
                                         <div><span class="text-slate-500">Height:</span> <b class="text-slate-800">{% if l.height_cm is not None %}{{ l.height_cm }} cm{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Saree Length:</span> <b class="text-emerald-900">{% if l.saree_length %}{{ l.saree_length }}{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Blouse Bust:</span> <b class="text-slate-800">{% if l.blouse_bust is not None %}{{ l.blouse_bust }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Blouse Waist:</span> <b class="text-slate-800">{% if l.blouse_waist is not None %}{{ l.blouse_waist }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Blouse Shoulder:</span> <b class="text-slate-800">{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Blouse Length:</span> <b class="text-slate-800">{% if l.blouse_length is not None %}{{ l.blouse_length }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Blouse Sleeve:</span> <b class="text-slate-800">{% if l.blouse_sleeve_length is not None %}{{ l.blouse_sleeve_length }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Sleeve Round:</span> <b class="text-slate-800">{% if l.blouse_sleeve_round is not None %}{{ l.blouse_sleeve_round }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Armhole:</span> <b class="text-slate-800">{% if l.blouse_armhole is not None %}{{ l.blouse_armhole }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Front Neck:</span> <b class="text-slate-800">{% if l.blouse_front_neck is not None %}{{ l.blouse_front_neck }}"{% else %}—{% endif %}</b></div>
-                                        <div><span class="text-slate-500">Back Neck:</span> <b class="text-slate-800">{% if l.blouse_back_neck is not None %}{{ l.blouse_back_neck }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Sleeve:</span> <b class="text-slate-800">{% if l.blouse_sleeve_length is not None %}{{ l.blouse_sleeve_length }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Bust:</span> <b class="text-slate-800">{% if l.blouse_bust is not None %}{{ l.blouse_bust }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Shoulder:</span> <b class="text-slate-800">{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Length:</span> <b class="text-slate-800">{% if l.blouse_length is not None %}{{ l.blouse_length }}"{% else %}—{% endif %}</b></div>
                                     </div>
                                     {% if l.has_legacy_shirt_pant_measurements %}
                                         <div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1002,60 +996,26 @@
                     </div>
                 </div>
 
-                <!-- FEMALE: Saree & Blouse Measurements ONLY -->
+                <!-- FEMALE: Blouse / (UPPER) Measurements ONLY when Saree selected -->
                 <div id="lm_female_measurements" class="hidden space-y-3">
-                    <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg space-y-2">
-                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree Details</div>
-                        <div>
-                            <label class="text-[10px] text-slate-600 block font-bold">Saree Length</label>
-                            <select name="saree_length" id="lm_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
-                                <option value="">Select Saree Length</option>
-                                <option value="5.5m">5.5 m (Standard Saree)</option>
-                                <option value="6.0m">6.0 m</option>
-                                <option value="6.2m">6.2 m (With Blouse Piece)</option>
-                                <option value="6.5m">6.5 m</option>
-                            </select>
-                        </div>
-                    </div>
-
                     <div class="p-3 bg-white border border-emerald-200 rounded-lg space-y-2">
-                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse Tailoring Measurements (Inches)</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse / (UPPER) Measurements (Inches)</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Bust (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_bust" id="lm_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Blouse Waist (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_waist" id="lm_blouse_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 30">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Shoulder (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_shoulder" id="lm_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Blouse Length (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_length" id="lm_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Sleeve Length (in)</label>
+                                <label class="text-[10px] text-slate-600 block font-bold">Sleeve (inches)</label>
                                 <input type="number" step="0.5" min="0" name="blouse_sleeve_length" id="lm_blouse_sleeve_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6 or 9">
                             </div>
                             <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Sleeve Round (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_sleeve_round" id="lm_blouse_sleeve_round" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 11">
+                                <label class="text-[10px] text-slate-600 block font-bold">Bust (inches)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_bust" id="lm_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
                             </div>
                             <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Armhole (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_armhole" id="lm_blouse_armhole" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
+                                <label class="text-[10px] text-slate-600 block font-bold">Shoulder (inches)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_shoulder" id="lm_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
                             </div>
                             <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Front Neck Depth (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_front_neck" id="lm_blouse_front_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6.5">
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-600 block font-bold">Back Neck Depth (in)</label>
-                                <input type="number" step="0.5" min="0" name="blouse_back_neck" id="lm_blouse_back_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 8">
+                                <label class="text-[10px] text-slate-600 block font-bold">Length (inches)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_length" id="lm_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
                             </div>
                         </div>
                     </div>

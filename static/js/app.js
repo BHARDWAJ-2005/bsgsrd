@@ -370,7 +370,7 @@ function handleFemaleStyleSwitch(style) {
     } else {
         if (maleBox) maleBox.classList.add('hidden');
         if (femaleBox) femaleBox.classList.remove('hidden');
-        if (heading) heading.textContent = 'Saree & Blouse Measurements';
+        if (heading) heading.textContent = 'Blouse / (UPPER) Measurements (Inches)';
         if (legacyBox && window._currentLeaderHasLegacy) {
             legacyBox.classList.remove('hidden');
         }

@@ -969,16 +969,10 @@ def _apply_leader_measurements_from_post(leader, post_data):
             leader.bottom_length = parse_dec('bottom_length')
             leader.hip = parse_dec('hip')
         else:
-            leader.saree_length = post_data.get('saree_length', '').strip()
+            leader.blouse_sleeve_length = parse_dec('blouse_sleeve_length')
             leader.blouse_bust = parse_dec('blouse_bust')
-            leader.blouse_waist = parse_dec('blouse_waist')
             leader.blouse_shoulder = parse_dec('blouse_shoulder')
             leader.blouse_length = parse_dec('blouse_length')
-            leader.blouse_sleeve_length = parse_dec('blouse_sleeve_length')
-            leader.blouse_sleeve_round = parse_dec('blouse_sleeve_round')
-            leader.blouse_armhole = parse_dec('blouse_armhole')
-            leader.blouse_front_neck = parse_dec('blouse_front_neck')
-            leader.blouse_back_neck = parse_dec('blouse_back_neck')
     else:
         leader.chest_bust = parse_dec('chest_bust')
         leader.waist = parse_dec('waist')
