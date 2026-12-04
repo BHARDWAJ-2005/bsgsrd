@@ -315,16 +315,41 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         if not ldr:
             return ""
         m = []
-        if ldr.height_cm: m.append(f"Ht {ldr.height_cm}cm")
-        if ldr.chest_bust: m.append(f"Chest {ldr.chest_bust}" if ldr.gender == 'MALE' else f"Bust {ldr.chest_bust}")
-        if ldr.waist: m.append(f"Waist {ldr.waist}")
-        if ldr.neck and ldr.gender == 'MALE': m.append(f"Neck {ldr.neck}")
-        if ldr.hip and ldr.gender == 'FEMALE': m.append(f"Hip {ldr.hip}")
-        if ldr.shoulder: m.append(f"Sh {ldr.shoulder}")
-        if ldr.sleeve is not None: m.append(f"Sleeve {ldr.sleeve}")
-        if ldr.top_length: m.append(f"Shirt {ldr.top_length}")
-        if ldr.bottom_length: m.append(f"Pant {ldr.bottom_length}")
-        if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
+        if ldr.height_cm is not None: m.append(f"Ht {ldr.height_cm}cm")
+        if ldr.gender == 'FEMALE':
+            if ldr.saree_length: m.append(f"Saree {ldr.saree_length}")
+            if ldr.petticoat_length is not None: m.append(f"Petticoat Len {ldr.petticoat_length}")
+            if ldr.petticoat_waist is not None: m.append(f"Petticoat W {ldr.petticoat_waist}")
+            if ldr.blouse_bust is not None: m.append(f"Blouse Bust {ldr.blouse_bust}")
+            if ldr.blouse_waist is not None: m.append(f"Blouse Waist {ldr.blouse_waist}")
+            if ldr.blouse_shoulder is not None: m.append(f"Blouse Sh {ldr.blouse_shoulder}")
+            if ldr.blouse_length is not None: m.append(f"Blouse Len {ldr.blouse_length}")
+            if ldr.blouse_sleeve_length is not None: m.append(f"Blouse Sleeve {ldr.blouse_sleeve_length}")
+            if ldr.blouse_sleeve_round is not None: m.append(f"Sleeve Rd {ldr.blouse_sleeve_round}")
+            if ldr.blouse_armhole is not None: m.append(f"Armhole {ldr.blouse_armhole}")
+            if ldr.blouse_front_neck is not None: m.append(f"F.Neck {ldr.blouse_front_neck}")
+            if ldr.blouse_back_neck is not None: m.append(f"B.Neck {ldr.blouse_back_neck}")
+            if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
+            if ldr.has_legacy_shirt_pant_measurements:
+                prev = []
+                if ldr.chest_bust is not None: prev.append(f"Bust {ldr.chest_bust}")
+                if ldr.waist is not None: prev.append(f"Waist {ldr.waist}")
+                if ldr.shoulder is not None: prev.append(f"Sh {ldr.shoulder}")
+                if ldr.sleeve is not None: prev.append(f"Sleeve {ldr.sleeve}")
+                if ldr.top_length is not None: prev.append(f"Shirt {ldr.top_length}")
+                if ldr.bottom_length is not None: prev.append(f"Pant {ldr.bottom_length}")
+                if ldr.hip is not None: prev.append(f"Hip {ldr.hip}")
+                if prev:
+                    m.append(f"[Prev: {', '.join(prev)}]")
+        else:
+            if ldr.chest_bust is not None: m.append(f"Chest {ldr.chest_bust}")
+            if ldr.waist is not None: m.append(f"Waist {ldr.waist}")
+            if ldr.neck is not None: m.append(f"Neck {ldr.neck}")
+            if ldr.shoulder is not None: m.append(f"Sh {ldr.shoulder}")
+            if ldr.sleeve is not None: m.append(f"Sleeve {ldr.sleeve}")
+            if ldr.top_length is not None: m.append(f"Shirt {ldr.top_length}")
+            if ldr.bottom_length is not None: m.append(f"Pant {ldr.bottom_length}")
+            if ldr.shoe_size: m.append(f"Shoe {ldr.shoe_size}")
         return ", ".join(m)
 
     if scout_master:

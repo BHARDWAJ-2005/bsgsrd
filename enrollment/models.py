@@ -294,14 +294,47 @@ class UnitLeader(models.Model):
     top_length = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
     bottom_length = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
     hip = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+
+    # Female Unit Leader Saree & Blouse measurements
+    saree_length = models.CharField(max_length=20, blank=True)
+    petticoat_length = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    petticoat_waist = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_bust = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_waist = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_shoulder = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_length = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_sleeve_length = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_sleeve_round = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_armhole = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_front_neck = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    blouse_back_neck = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    LEGACY_SHIRT_PANT_FIELDS = (
+        'chest_bust', 'waist', 'neck', 'shoulder',
+        'sleeve', 'top_length', 'bottom_length', 'hip',
+    )
 
     class Meta:
         ordering = ['role', 'name']
 
     def __str__(self):
         return f"{self.name} - {self.get_role_display()}"
+
+    @property
+    def has_legacy_shirt_pant_measurements(self):
+        """True if a female unit leader still has previously entered shirt/pant measurements."""
+        if self.gender != 'FEMALE':
+            return False
+        return any(getattr(self, f) is not None for f in self.LEGACY_SHIRT_PANT_FIELDS)
+
+    def clear_legacy_shirt_pant_measurements(self):
+        """Explicitly clears preserved legacy shirt/pant measurements without altering saree/blouse data."""
+        for f in self.LEGACY_SHIRT_PANT_FIELDS:
+            setattr(self, f, None)
+        self.save()
 
 
 class AuditLog(models.Model):

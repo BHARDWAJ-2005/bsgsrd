@@ -323,60 +323,134 @@ function syncGenderFromRole(role) {
 }
 
 function handleGenderSwitch(gender) {
-    const chestBustLbl = document.getElementById('lm_chest_bust_lbl');
-    const topLbl = document.getElementById('lm_top_lbl');
-    const botLbl = document.getElementById('lm_bot_lbl');
-    const neckBox = document.getElementById('lm_neck_box');
-    const hipBox = document.getElementById('lm_hip_box');
+    const maleBox = document.getElementById('lm_male_measurements');
+    const femaleBox = document.getElementById('lm_female_measurements');
+    const heading = document.getElementById('lm_meas_heading');
+    const legacyBox = document.getElementById('lm_legacy_box');
 
     if (gender === 'FEMALE') {
-        if (chestBustLbl) chestBustLbl.textContent = 'Bust';
-        if (topLbl) topLbl.textContent = 'Shirt Length';
-        if (botLbl) botLbl.textContent = 'Pant Length';
-        if (neckBox) neckBox.classList.add('hidden');
-        if (hipBox) hipBox.classList.remove('hidden');
+        if (maleBox) maleBox.classList.add('hidden');
+        if (femaleBox) femaleBox.classList.remove('hidden');
+        if (heading) heading.textContent = 'Saree & Blouse Measurements';
     } else {
-        if (chestBustLbl) chestBustLbl.textContent = 'Chest';
-        if (topLbl) topLbl.textContent = 'Shirt Length';
-        if (botLbl) botLbl.textContent = 'Pant Length';
-        if (neckBox) neckBox.classList.remove('hidden');
-        if (hipBox) hipBox.classList.add('hidden');
+        if (maleBox) maleBox.classList.remove('hidden');
+        if (femaleBox) femaleBox.classList.add('hidden');
+        if (heading) heading.textContent = 'Tailoring Measurements (Inches)';
+        if (legacyBox) legacyBox.classList.add('hidden');
     }
 }
 
-function openSchoolLeaderEditModal(id, name, role, gender, designation, mobile, email, uniform_size, shoe_size, height_cm, chest_bust, waist, neck, shoulder, sleeve, top_length, bottom_length, hip) {
+function formatLegacyLeaderSummary(l) {
+    const parts = [];
+    const hasVal = (v) => v !== undefined && v !== null && v !== '' && v !== 'None';
+    if (hasVal(l.chest_bust)) parts.push(`Chest/Bust: <b>${l.chest_bust}"</b>`);
+    if (hasVal(l.waist)) parts.push(`Waist: <b>${l.waist}"</b>`);
+    if (hasVal(l.shoulder)) parts.push(`Shoulder: <b>${l.shoulder}"</b>`);
+    if (hasVal(l.neck)) parts.push(`Neck: <b>${l.neck}"</b>`);
+    if (hasVal(l.sleeve)) parts.push(`Sleeve: <b>${l.sleeve}"</b>`);
+    if (hasVal(l.top_length)) parts.push(`Shirt Length: <b>${l.top_length}"</b>`);
+    if (hasVal(l.bottom_length)) parts.push(`Pant Length: <b>${l.bottom_length}"</b>`);
+    if (hasVal(l.hip)) parts.push(`Hip: <b>${l.hip}"</b>`);
+    return parts.join(' · ');
+}
+
+function openSchoolLeaderEditById(leaderId) {
+    const map = window.UNIT_LEADERS_MAP || {};
+    const l = map[leaderId];
+    if (!l) {
+        alert('Leader details not found. Please reload the page.');
+        return;
+    }
+    openSchoolLeaderEditObject(l);
+}
+
+function openSchoolLeaderEditObject(l) {
     const title = document.getElementById('leader_meas_title');
-    if (title) title.textContent = `Edit Unit Leader: ${name}`;
+    if (title) title.textContent = `Edit Unit Leader: ${l.name || ''}`;
 
     const sub = document.getElementById('leader_meas_subtitle');
-    if (sub) sub.textContent = `Update official details and tailoring measurements for ${name}`;
+    if (sub) sub.textContent = l.gender === 'FEMALE'
+        ? `Update official details and Saree & Blouse measurements for ${l.name || ''}`
+        : `Update official details and tailoring measurements for ${l.name || ''}`;
 
     const setVal = (elemId, val) => {
         const el = document.getElementById(elemId);
         if (el) el.value = (val !== undefined && val !== null && val !== 'None') ? val : '';
     };
 
-    setVal('lm_leader_id', id);
-    setVal('lm_name', name);
-    setVal('lm_role', role);
-    setVal('lm_gender', gender);
-    setVal('lm_designation', designation);
-    setVal('lm_mobile', mobile);
-    setVal('lm_email', email);
-    setVal('lm_uniform_size', uniform_size);
-    setVal('lm_shoe_size', shoe_size);
-    setVal('lm_height_cm', height_cm);
-    setVal('lm_chest_bust', chest_bust);
-    setVal('lm_waist', waist);
-    setVal('lm_neck', neck);
-    setVal('lm_shoulder', shoulder);
-    setVal('lm_sleeve', sleeve);
-    setVal('lm_top_length', top_length);
-    setVal('lm_bottom_length', bottom_length);
-    setVal('lm_hip', hip);
+    setVal('lm_leader_id', l.id);
+    setVal('lm_name', l.name);
+    setVal('lm_role', l.role);
+    setVal('lm_gender', l.gender);
+    setVal('lm_designation', l.designation);
+    setVal('lm_mobile', l.mobile);
+    setVal('lm_email', l.email);
+    setVal('lm_uniform_size', l.uniform_size);
+    setVal('lm_shoe_size', l.shoe_size);
+    setVal('lm_height_cm', l.height_cm);
 
-    handleGenderSwitch(gender || 'MALE');
+    // Male fields
+    setVal('lm_chest_bust', l.chest_bust);
+    setVal('lm_waist', l.waist);
+    setVal('lm_neck', l.neck);
+    setVal('lm_shoulder', l.shoulder);
+    setVal('lm_sleeve', l.sleeve);
+    setVal('lm_top_length', l.top_length);
+    setVal('lm_bottom_length', l.bottom_length);
+    setVal('lm_hip', l.hip);
+
+    // Female Saree & Blouse fields
+    setVal('lm_saree_length', l.saree_length);
+    setVal('lm_petticoat_length', l.petticoat_length);
+    setVal('lm_petticoat_waist', l.petticoat_waist);
+    setVal('lm_blouse_bust', l.blouse_bust);
+    setVal('lm_blouse_waist', l.blouse_waist);
+    setVal('lm_blouse_shoulder', l.blouse_shoulder);
+    setVal('lm_blouse_length', l.blouse_length);
+    setVal('lm_blouse_sleeve_length', l.blouse_sleeve_length);
+    setVal('lm_blouse_sleeve_round', l.blouse_sleeve_round);
+    setVal('lm_blouse_armhole', l.blouse_armhole);
+    setVal('lm_blouse_front_neck', l.blouse_front_neck);
+    setVal('lm_blouse_back_neck', l.blouse_back_neck);
+
+    handleGenderSwitch(l.gender || 'MALE');
+
+    const legacyBox = document.getElementById('lm_legacy_box');
+    const legacySummary = document.getElementById('lm_legacy_summary');
+    if (legacyBox && legacySummary) {
+        if (l.gender === 'FEMALE' && l.has_legacy_shirt_pant) {
+            legacySummary.innerHTML = formatLegacyLeaderSummary(l);
+            legacyBox.classList.remove('hidden');
+        } else {
+            legacySummary.innerHTML = '';
+            legacyBox.classList.add('hidden');
+        }
+    }
+
     openModal('leaderMeasurementModal');
+}
+
+function deleteLeaderLegacyFromModal(prefix) {
+    const idEl = document.getElementById(`${prefix}_leader_id`);
+    const nameEl = document.getElementById(`${prefix}_name`);
+    const leaderId = idEl ? idEl.value : '';
+    const leaderName = nameEl ? nameEl.value : 'this leader';
+    if (!leaderId) return;
+    if (!confirm(`Delete previous shirt & pant measurements for ${leaderName}? Any new Saree & Blouse measurements will remain intact.`)) {
+        return;
+    }
+    const form = document.getElementById(`${prefix}_delete_legacy_form`);
+    if (form) {
+        form.action = `/leaders/${leaderId}/delete-legacy-measurements/`;
+        form.submit();
+    }
+}
+
+function openSchoolLeaderEditModal(id, name, role, gender, designation, mobile, email, uniform_size, shoe_size, height_cm, chest_bust, waist, neck, shoulder, sleeve, top_length, bottom_length, hip) {
+    openSchoolLeaderEditObject({
+        id, name, role, gender, designation, mobile, email, uniform_size, shoe_size, height_cm,
+        chest_bust, waist, neck, shoulder, sleeve, top_length, bottom_length, hip
+    });
 }
 
 function openAppointLeaderModal() {
@@ -391,22 +465,19 @@ function openAppointLeaderModal() {
         if (el) el.value = '';
     };
 
-    clearField('lm_leader_id');
-    clearField('lm_name');
-    clearField('lm_designation');
-    clearField('lm_mobile');
-    clearField('lm_email');
-    clearField('lm_uniform_size');
-    clearField('lm_shoe_size');
-    clearField('lm_height_cm');
-    clearField('lm_chest_bust');
-    clearField('lm_waist');
-    clearField('lm_neck');
-    clearField('lm_shoulder');
-    clearField('lm_sleeve');
-    clearField('lm_top_length');
-    clearField('lm_bottom_length');
-    clearField('lm_hip');
+    [
+        'lm_leader_id', 'lm_name', 'lm_designation', 'lm_mobile', 'lm_email',
+        'lm_uniform_size', 'lm_shoe_size', 'lm_height_cm',
+        'lm_chest_bust', 'lm_waist', 'lm_neck', 'lm_shoulder', 'lm_sleeve',
+        'lm_top_length', 'lm_bottom_length', 'lm_hip',
+        'lm_saree_length', 'lm_petticoat_length', 'lm_petticoat_waist',
+        'lm_blouse_bust', 'lm_blouse_waist', 'lm_blouse_shoulder', 'lm_blouse_length',
+        'lm_blouse_sleeve_length', 'lm_blouse_sleeve_round', 'lm_blouse_armhole',
+        'lm_blouse_front_neck', 'lm_blouse_back_neck'
+    ].forEach(clearField);
+
+    const legacyBox = document.getElementById('lm_legacy_box');
+    if (legacyBox) legacyBox.classList.add('hidden');
 
     const roleSelect = document.getElementById('lm_role');
     if (roleSelect && roleSelect.options.length > 0) {

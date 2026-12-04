@@ -334,6 +334,7 @@ class BSGPlatformTests(TestCase):
         pdf_bytes = generate_school_pdf_report(self.coed_school).getvalue()
         self.assertTrue(pdf_bytes.startswith(b"%PDF"))
 
+
     def test_school_and_admin_unit_leader_edit_permissions(self):
         """Verify that both school users and district admin can edit unit leader info and sizing."""
         # Leader in Co-ed School
@@ -935,5 +936,126 @@ class BSGPlatformTests(TestCase):
 
         pdf_bytes = generate_school_pdf_report(self.coed_school).getvalue()
         self.assertTrue(pdf_bytes.startswith(b"%PDF"))
+
+    def test_female_unit_leader_saree_blouse_and_legacy_preservation(self):
+        """
+        Verify female unit leaders use Saree & Blouse measurements, preserve previously entered
+        shirt & pant data without deleting it, and support explicit deletion of legacy data.
+        """
+        # Female unit leader with previously entered shirt & pant measurements
+        female_leader = UnitLeader.objects.create(
+            school=self.coed_school,
+            role="GUIDE_CAPTAIN",
+            name="P. Lakshmi",
+            gender="FEMALE",
+            mobile="9848055667",
+            uniform_size="38",
+            shoe_size="6",
+            height_cm=Decimal("158.0"),
+            chest_bust=Decimal("36.0"),
+            waist=Decimal("30.0"),
+            shoulder=Decimal("15.0"),
+            sleeve=Decimal("21.0"),
+            top_length=Decimal("26.0"),
+            bottom_length=Decimal("38.0"),
+            hip=Decimal("38.0"),
+        )
+        self.assertTrue(female_leader.has_legacy_shirt_pant_measurements)
+
+        # 1. School logs in and sees Saree & Blouse section + preserved legacy notice with delete button
+        self.client.login(username="36170100101", password="BSG@Sangareddy2026")
+        res_dash = self.client.get(reverse('school_dashboard'))
+        self.assertEqual(res_dash.status_code, 200)
+        self.assertContains(res_dash, 'Saree &amp; Blouse Measurements')
+        self.assertContains(res_dash, 'Previous Shirt &amp; Pant Measurements')
+        self.assertContains(res_dash, 'Delete Previous Measurements')
+
+        # 2. School saves new Saree & Blouse measurements -> legacy shirt/pant data MUST NOT be wiped
+        res_save = self.client.post(reverse('save_leader'), {
+            'school_id': self.coed_school.id,
+            'leader_id': female_leader.id,
+            'role': 'GUIDE_CAPTAIN',
+            'name': 'P. Lakshmi',
+            'gender': 'FEMALE',
+            'uniform_size': '38',
+            'shoe_size': '6',
+            'height_cm': '158.0',
+            'saree_length': '6.2m',
+            'petticoat_length': '38.0',
+            'petticoat_waist': '31.0',
+            'blouse_bust': '36.5',
+            'blouse_waist': '30.5',
+            'blouse_shoulder': '14.5',
+            'blouse_length': '14.0',
+            'blouse_sleeve_length': '7.5',
+            'blouse_sleeve_round': '11.5',
+            'blouse_armhole': '15.0',
+            'blouse_front_neck': '6.5',
+            'blouse_back_neck': '8.0',
+        })
+        self.assertEqual(res_save.status_code, 302)
+        female_leader.refresh_from_db()
+
+        # New Saree & Blouse fields saved
+        self.assertEqual(female_leader.saree_length, '6.2m')
+        self.assertEqual(female_leader.petticoat_length, Decimal('38.0'))
+        self.assertEqual(female_leader.petticoat_waist, Decimal('31.0'))
+        self.assertEqual(female_leader.blouse_bust, Decimal('36.5'))
+        self.assertEqual(female_leader.blouse_waist, Decimal('30.5'))
+        self.assertEqual(female_leader.blouse_shoulder, Decimal('14.5'))
+        self.assertEqual(female_leader.blouse_length, Decimal('14.0'))
+        self.assertEqual(female_leader.blouse_sleeve_length, Decimal('7.5'))
+        self.assertEqual(female_leader.blouse_sleeve_round, Decimal('11.5'))
+        self.assertEqual(female_leader.blouse_armhole, Decimal('15.0'))
+        self.assertEqual(female_leader.blouse_front_neck, Decimal('6.5'))
+        self.assertEqual(female_leader.blouse_back_neck, Decimal('8.0'))
+
+        # Old Shirt & Pant measurements still preserved untouched
+        self.assertTrue(female_leader.has_legacy_shirt_pant_measurements)
+        self.assertEqual(female_leader.top_length, Decimal('26.0'))
+        self.assertEqual(female_leader.bottom_length, Decimal('38.0'))
+        self.assertEqual(female_leader.sleeve, Decimal('21.0'))
+
+        # 3. API returns saree/blouse fields + legacy flag
+        api_res = self.client.get(reverse('api_get_school_leaders', kwargs={'school_id': self.coed_school.id}))
+        self.assertEqual(api_res.status_code, 200)
+        ldr_json = api_res.json()['leaders'][0]
+        self.assertEqual(ldr_json['saree_length'], '6.2m')
+        self.assertEqual(ldr_json['blouse_bust'], 36.5)
+        self.assertTrue(ldr_json['has_legacy_shirt_pant'])
+
+        # 4. Excel export includes Saree & Blouse columns, PDF builds cleanly
+        wb = openpyxl.load_workbook(export_school_excel(self.coed_school))
+        ws_lead = wb['Unit Leaders']
+        headers = [ws_lead.cell(row=1, column=c).value for c in range(1, ws_lead.max_column + 1)]
+        self.assertIn('Saree Length', headers)
+        self.assertIn('Blouse Bust (in)', headers)
+        saree_col = headers.index('Saree Length') + 1
+        self.assertEqual(ws_lead.cell(row=2, column=saree_col).value, '6.2m')
+        pdf_bytes = generate_school_pdf_report(self.coed_school).getvalue()
+        self.assertTrue(pdf_bytes.startswith(b"%PDF"))
+
+        # 5. Another school cannot delete this leader's legacy measurements
+        self.client.login(username="36170100102", password="BSG@Sangareddy2026")
+        res_unauth = self.client.post(reverse('delete_leader_legacy_measurements', kwargs={'leader_id': female_leader.id}))
+        self.assertEqual(res_unauth.status_code, 404)
+
+        # 6. Own school explicitly deletes previous shirt & pant measurements -> only legacy cleared, Saree & Blouse preserved
+        self.client.login(username="36170100101", password="BSG@Sangareddy2026")
+        res_del = self.client.post(reverse('delete_leader_legacy_measurements', kwargs={'leader_id': female_leader.id}))
+        self.assertEqual(res_del.status_code, 302)
+        female_leader.refresh_from_db()
+
+        self.assertFalse(female_leader.has_legacy_shirt_pant_measurements)
+        self.assertIsNone(female_leader.top_length)
+        self.assertIsNone(female_leader.bottom_length)
+        self.assertIsNone(female_leader.chest_bust)
+        self.assertIsNone(female_leader.sleeve)
+        # Saree & Blouse measurements remain completely intact
+        self.assertEqual(female_leader.saree_length, '6.2m')
+        self.assertEqual(female_leader.blouse_bust, Decimal('36.5'))
+        self.assertEqual(female_leader.blouse_length, Decimal('14.0'))
+        self.assertEqual(female_leader.height_cm, Decimal('158.0'))
+
 
 

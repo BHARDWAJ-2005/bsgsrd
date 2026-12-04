@@ -505,7 +505,11 @@ def export_school_excel(school: School) -> io.BytesIO:
         "Role", "Teacher Name", "Gender", "Designation", "Mobile", "Email",
         "Height (cm)", "Uniform Size", "Shoe Size",
         "Chest/Bust (in)", "Waist (in)", "Neck (in)", "Shoulder (in)", "Sleeve (in)",
-        "Top Length (in)", "Bottom Length (in)", "Hip (in)"
+        "Top Length (in)", "Bottom Length (in)", "Hip (in)",
+        "Saree Length", "Petticoat Length (in)", "Petticoat Waist (in)",
+        "Blouse Bust (in)", "Blouse Waist (in)", "Blouse Shoulder (in)", "Blouse Length (in)",
+        "Blouse Sleeve (in)", "Blouse Sleeve Round (in)", "Blouse Armhole (in)",
+        "Blouse Front Neck (in)", "Blouse Back Neck (in)"
     ]
     for c_idx, h in enumerate(lead_headers, start=1):
         cell = ws_lead.cell(row=1, column=c_idx, value=h)
@@ -516,17 +520,29 @@ def export_school_excel(school: School) -> io.BytesIO:
     for r_idx, l in enumerate(school.unit_leaders.all(), start=2):
         l_vals = [
             l.get_role_display(), l.name, l.get_gender_display(), l.designation or "", l.mobile, l.email,
-            float(l.height_cm) if l.height_cm else "",
+            float(l.height_cm) if l.height_cm is not None else "",
             l.uniform_size,
             l.shoe_size,
-            float(l.chest_bust) if l.chest_bust else "",
-            float(l.waist) if l.waist else "",
-            float(l.neck) if l.neck else "",
-            float(l.shoulder) if l.shoulder else "",
+            float(l.chest_bust) if l.chest_bust is not None else "",
+            float(l.waist) if l.waist is not None else "",
+            float(l.neck) if l.neck is not None else "",
+            float(l.shoulder) if l.shoulder is not None else "",
             float(l.sleeve) if l.sleeve is not None else "",
-            float(l.top_length) if l.top_length else "",
-            float(l.bottom_length) if l.bottom_length else "",
-            float(l.hip) if l.hip else ""
+            float(l.top_length) if l.top_length is not None else "",
+            float(l.bottom_length) if l.bottom_length is not None else "",
+            float(l.hip) if l.hip is not None else "",
+            l.saree_length or "",
+            float(l.petticoat_length) if l.petticoat_length is not None else "",
+            float(l.petticoat_waist) if l.petticoat_waist is not None else "",
+            float(l.blouse_bust) if l.blouse_bust is not None else "",
+            float(l.blouse_waist) if l.blouse_waist is not None else "",
+            float(l.blouse_shoulder) if l.blouse_shoulder is not None else "",
+            float(l.blouse_length) if l.blouse_length is not None else "",
+            float(l.blouse_sleeve_length) if l.blouse_sleeve_length is not None else "",
+            float(l.blouse_sleeve_round) if l.blouse_sleeve_round is not None else "",
+            float(l.blouse_armhole) if l.blouse_armhole is not None else "",
+            float(l.blouse_front_neck) if l.blouse_front_neck is not None else "",
+            float(l.blouse_back_neck) if l.blouse_back_neck is not None else "",
         ]
         for c_idx, val in enumerate(l_vals, start=1):
             cell = ws_lead.cell(row=r_idx, column=c_idx, value=val)
@@ -626,7 +642,11 @@ def export_district_consolidated_excel() -> io.BytesIO:
     dl_headers = [
         "Mandal", "School UDISE", "School Name", "Role", "Leader Name", "Gender",
         "Designation", "Mobile", "Height (cm)", "Uniform Size", "Shoe Size",
-        "Chest/Bust", "Waist", "Neck", "Shoulder", "Sleeve", "Top Length", "Bottom Length", "Hip"
+        "Chest/Bust", "Waist", "Neck", "Shoulder", "Sleeve", "Top Length", "Bottom Length", "Hip",
+        "Saree Length", "Petticoat Length", "Petticoat Waist",
+        "Blouse Bust", "Blouse Waist", "Blouse Shoulder", "Blouse Length",
+        "Blouse Sleeve", "Blouse Sleeve Round", "Blouse Armhole",
+        "Blouse Front Neck", "Blouse Back Neck"
     ]
     for c_idx, h in enumerate(dl_headers, start=1):
         cell = ws_all_lead.cell(row=1, column=c_idx, value=h)
@@ -640,17 +660,29 @@ def export_district_consolidated_excel() -> io.BytesIO:
             l.school.mandal.name, l.school.udise_code, l.school.name,
             l.get_role_display(), l.name, l.get_gender_display(),
             l.designation or "", l.mobile or "",
-            float(l.height_cm) if l.height_cm else "",
+            float(l.height_cm) if l.height_cm is not None else "",
             l.uniform_size or "",
             l.shoe_size or "",
-            float(l.chest_bust) if l.chest_bust else "",
-            float(l.waist) if l.waist else "",
-            float(l.neck) if l.neck else "",
-            float(l.shoulder) if l.shoulder else "",
+            float(l.chest_bust) if l.chest_bust is not None else "",
+            float(l.waist) if l.waist is not None else "",
+            float(l.neck) if l.neck is not None else "",
+            float(l.shoulder) if l.shoulder is not None else "",
             float(l.sleeve) if l.sleeve is not None else "",
-            float(l.top_length) if l.top_length else "",
-            float(l.bottom_length) if l.bottom_length else "",
-            float(l.hip) if l.hip else "",
+            float(l.top_length) if l.top_length is not None else "",
+            float(l.bottom_length) if l.bottom_length is not None else "",
+            float(l.hip) if l.hip is not None else "",
+            l.saree_length or "",
+            float(l.petticoat_length) if l.petticoat_length is not None else "",
+            float(l.petticoat_waist) if l.petticoat_waist is not None else "",
+            float(l.blouse_bust) if l.blouse_bust is not None else "",
+            float(l.blouse_waist) if l.blouse_waist is not None else "",
+            float(l.blouse_shoulder) if l.blouse_shoulder is not None else "",
+            float(l.blouse_length) if l.blouse_length is not None else "",
+            float(l.blouse_sleeve_length) if l.blouse_sleeve_length is not None else "",
+            float(l.blouse_sleeve_round) if l.blouse_sleeve_round is not None else "",
+            float(l.blouse_armhole) if l.blouse_armhole is not None else "",
+            float(l.blouse_front_neck) if l.blouse_front_neck is not None else "",
+            float(l.blouse_back_neck) if l.blouse_back_neck is not None else "",
         ]
         for c_idx, v in enumerate(row_vals, start=1):
             cell = ws_all_lead.cell(row=dl_row, column=c_idx, value=v)

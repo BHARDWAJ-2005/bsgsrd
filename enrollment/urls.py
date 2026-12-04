@@ -27,6 +27,7 @@ urlpatterns = [
     path('api/schools/<int:school_id>/leaders/', views.api_get_school_leaders, name='api_get_school_leaders'),
     path('leaders/save/', views.save_leader_view, name='save_leader'),
     path('leaders/<int:leader_id>/measurements/', views.update_leader_measurements_view, name='update_leader_measurements'),
+    path('leaders/<int:leader_id>/delete-legacy-measurements/', views.delete_leader_legacy_measurements_view, name='delete_leader_legacy_measurements'),
     path('leaders/<int:leader_id>/delete/', views.delete_leader_view, name='delete_leader'),
 
     # Import / Export

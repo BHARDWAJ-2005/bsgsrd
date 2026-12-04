@@ -881,7 +881,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Role <span class="text-red-500">*</span></label>
-                        <select name="role" id="admin_leader_role" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs" required>
+                        <select name="role" id="admin_leader_role" onchange="syncAdminLeaderGenderFromRole(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs" required>
                             <option value="SCOUT_MASTER">Scout Master (Male, High School)</option>
                             <option value="GUIDE_CAPTAIN">Guide Captain (Female, High School)</option>
                             <option value="CUB_MASTER">Cub Master (Male, Primary)</option>
@@ -897,7 +897,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1">Gender <span class="text-red-500">*</span></label>
-                        <select name="gender" id="admin_leader_gender" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs" required>
+                        <select name="gender" id="admin_leader_gender" onchange="handleAdminLeaderGenderSwitch(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs" required>
                             <option value="MALE">Male</option>
                             <option value="FEMALE">Female</option>
                         </select>
@@ -919,7 +919,7 @@
                         <span class="text-[10px] text-blue-600 font-normal">Optional / inches & cm</span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Uniform Size</label>
                             <select name="uniform_size" id="admin_leader_uniform_size" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
@@ -950,43 +950,123 @@
                             <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Height (cm)</label>
                             <input type="number" step="0.5" name="height_cm" id="admin_leader_height_cm" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 165">
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Chest / Bust (in)</label>
-                            <input type="number" step="0.5" name="chest_bust" id="admin_leader_chest_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
-                        </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Waist (in)</label>
-                            <input type="number" step="0.5" name="waist" id="admin_leader_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
+                    <!-- MALE: Shirt & Pant Measurements -->
+                    <div id="admin_male_measurements" class="space-y-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Chest (in)</label>
+                                <input type="number" step="0.5" name="chest_bust" id="admin_leader_chest_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Waist (in)</label>
+                                <input type="number" step="0.5" name="waist" id="admin_leader_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shoulder (in)</label>
+                                <input type="number" step="0.5" name="shoulder" id="admin_leader_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 17.5">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Neck (in)</label>
+                                <input type="number" step="0.5" name="neck" id="admin_leader_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shoulder (in)</label>
-                            <input type="number" step="0.5" name="shoulder" id="admin_leader_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 17.5">
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve (in)</label>
+                                <input type="number" step="0.5" min="0" name="sleeve" id="admin_leader_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 23">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shirt Length (in)</label>
+                                <input type="number" step="0.5" name="top_length" id="admin_leader_top_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 28">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Pant Length (in)</label>
+                                <input type="number" step="0.5" name="bottom_length" id="admin_leader_bottom_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 39">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Neck (in)</label>
-                            <input type="number" step="0.5" name="neck" id="admin_leader_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve (in)</label>
-                            <input type="number" step="0.5" min="0" name="sleeve" id="admin_leader_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 23">
-                        </div>
+                        <input type="hidden" name="hip" id="admin_leader_hip">
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Top/Shirt Length (in)</label>
-                            <input type="number" step="0.5" name="top_length" id="admin_leader_top_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 28">
+                    <!-- FEMALE: Saree & Blouse Measurements ONLY -->
+                    <div id="admin_female_measurements" class="hidden space-y-3">
+                        <div class="p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg space-y-2">
+                            <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree &amp; Petticoat (Inskirt)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Saree Length</label>
+                                    <select name="saree_length" id="admin_leader_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                        <option value="">Select Saree Length</option>
+                                        <option value="5.5m">5.5 m (Standard Saree)</option>
+                                        <option value="6.0m">6.0 m</option>
+                                        <option value="6.2m">6.2 m (With Blouse Piece)</option>
+                                        <option value="6.5m">6.5 m</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Petticoat Length (in)</label>
+                                    <input type="number" step="0.5" min="0" name="petticoat_length" id="admin_leader_petticoat_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Petticoat Waist (in)</label>
+                                    <input type="number" step="0.5" min="0" name="petticoat_waist" id="admin_leader_petticoat_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Pant/Salwar Length (in)</label>
-                            <input type="number" step="0.5" name="bottom_length" id="admin_leader_bottom_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 39">
+
+                        <div class="p-2.5 bg-white border border-emerald-200 rounded-lg space-y-2">
+                            <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse Tailoring Measurements (Inches)</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Bust (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_bust" id="admin_leader_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Blouse Waist (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_waist" id="admin_leader_blouse_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 30">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Shoulder (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_shoulder" id="admin_leader_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Blouse Length (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_length" id="admin_leader_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve Length (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_sleeve_length" id="admin_leader_blouse_sleeve_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6 or 9">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Sleeve Round (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_sleeve_round" id="admin_leader_blouse_sleeve_round" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 11">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Armhole (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_armhole" id="admin_leader_blouse_armhole" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Front Neck Depth (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_front_neck" id="admin_leader_blouse_front_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6.5">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Back Neck Depth (in)</label>
+                                    <input type="number" step="0.5" min="0" name="blouse_back_neck" id="admin_leader_blouse_back_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 8">
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Hip (in)</label>
-                            <input type="number" step="0.5" name="hip" id="admin_leader_hip" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+
+                        <!-- Preserved Legacy Shirt & Pant Notice + Optional Delete -->
+                        <div id="admin_legacy_box" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-amber-900">⚠️ Previous Shirt &amp; Pant Measurements (Preserved)</div>
+                                <div id="admin_legacy_summary" class="text-amber-800 mt-0.5"></div>
+                            </div>
+                            <button type="button" onclick="deleteAdminLeaderLegacy()" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded border border-red-200 text-[11px] shrink-0">
+                                🗑️ Delete Previous Measurements
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -995,6 +1075,9 @@
                     <button type="button" onclick="resetAdminLeaderForm()" class="px-3 py-1.5 text-xs text-slate-600">Clear</button>
                     <button type="submit" class="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs rounded-lg">Save Unit Leader</button>
                 </div>
+            </form>
+            <form id="admin_leader_delete_legacy_form" method="POST" action="" class="hidden">
+                {% csrf_token %}
             </form>
         </div>
     </div>
@@ -1098,15 +1181,26 @@ function openAdminLeaderModal(schoolId, schoolName) {
                     if (l.uniform_size) measList.push(`Uniform Sz: <b>${l.uniform_size}</b>`);
                     if (l.shoe_size) measList.push(`Shoe: <b>${l.shoe_size}</b>`);
                     if (l.height_cm) measList.push(`Ht: <b>${l.height_cm}cm</b>`);
-                    if (l.chest_bust) measList.push(`Ch/Bust: <b>${l.chest_bust}"</b>`);
-                    if (l.waist) measList.push(`W: <b>${l.waist}"</b>`);
+                    if (l.gender === 'FEMALE') {
+                        if (l.saree_length) measList.push(`Saree: <b>${l.saree_length}</b>`);
+                        if (l.blouse_bust) measList.push(`Blouse Bust: <b>${l.blouse_bust}"</b>`);
+                        if (l.blouse_waist) measList.push(`Blouse W: <b>${l.blouse_waist}"</b>`);
+                        if (l.blouse_length) measList.push(`Blouse Len: <b>${l.blouse_length}"</b>`);
+                    } else {
+                        if (l.chest_bust) measList.push(`Chest: <b>${l.chest_bust}"</b>`);
+                        if (l.waist) measList.push(`W: <b>${l.waist}"</b>`);
+                    }
                     const measStr = measList.length > 0 ? `<div class="mt-1 text-[11px] text-slate-600">${measList.join(' · ')}</div>` : '';
+                    const legacyWarn = l.has_legacy_shirt_pant
+                        ? `<div class="mt-1 text-[10px] text-amber-800 font-semibold">⚠️ Previous shirt/pant measurements preserved (click Edit to view or delete)</div>`
+                        : '';
 
                     card.innerHTML = `
                         <div>
                             <div class="font-bold text-slate-900">${l.name} <span class="text-slate-500 font-normal">(${l.designation || 'Teacher'})</span></div>
                             <div class="text-[11px] text-blue-900 font-semibold">${l.role_display} · 📞 ${l.mobile || 'No Mobile'}</div>
                             ${measStr}
+                            ${legacyWarn}
                         </div>
                         <div class="flex items-center space-x-1">
                             <button type="button" onclick='populateLeaderEdit(${JSON.stringify(l)})' class="px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold rounded text-[11px]">Edit</button>
@@ -1129,7 +1223,37 @@ function openAdminLeaderModal(schoolId, schoolName) {
         });
 }
 
+function syncAdminLeaderGenderFromRole(role) {
+    const genderEl = document.getElementById('admin_leader_gender');
+    if (!genderEl) return;
+    if (role === 'GUIDE_CAPTAIN' || role === 'FLOCK_LEADER') {
+        genderEl.value = 'FEMALE';
+        handleAdminLeaderGenderSwitch('FEMALE');
+    } else {
+        genderEl.value = 'MALE';
+        handleAdminLeaderGenderSwitch('MALE');
+    }
+}
+
+function handleAdminLeaderGenderSwitch(gender) {
+    const maleBox = document.getElementById('admin_male_measurements');
+    const femaleBox = document.getElementById('admin_female_measurements');
+    const legacyBox = document.getElementById('admin_legacy_box');
+    if (gender === 'FEMALE') {
+        if (maleBox) maleBox.classList.add('hidden');
+        if (femaleBox) femaleBox.classList.remove('hidden');
+    } else {
+        if (maleBox) maleBox.classList.remove('hidden');
+        if (femaleBox) femaleBox.classList.add('hidden');
+        if (legacyBox) legacyBox.classList.add('hidden');
+    }
+}
+
 function populateLeaderEdit(leader) {
+    const setNum = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = (v !== null && v !== undefined) ? v : '';
+    };
     document.getElementById('admin_leader_id').value = leader.id;
     document.getElementById('admin_leader_name').value = leader.name;
     document.getElementById('admin_leader_role').value = leader.role;
@@ -1138,16 +1262,68 @@ function populateLeaderEdit(leader) {
     document.getElementById('admin_leader_mobile').value = leader.mobile || '';
     document.getElementById('admin_leader_uniform_size').value = leader.uniform_size || '';
     document.getElementById('admin_leader_shoe_size').value = leader.shoe_size || '';
-    document.getElementById('admin_leader_height_cm').value = leader.height_cm || '';
-    document.getElementById('admin_leader_chest_bust').value = leader.chest_bust || '';
-    document.getElementById('admin_leader_waist').value = leader.waist || '';
-    document.getElementById('admin_leader_neck').value = leader.neck || '';
-    document.getElementById('admin_leader_shoulder').value = leader.shoulder || '';
-    document.getElementById('admin_leader_sleeve').value = (leader.sleeve !== null && leader.sleeve !== undefined) ? leader.sleeve : '';
-    document.getElementById('admin_leader_top_length').value = leader.top_length || '';
-    document.getElementById('admin_leader_bottom_length').value = leader.bottom_length || '';
-    document.getElementById('admin_leader_hip').value = leader.hip || '';
+    setNum('admin_leader_height_cm', leader.height_cm);
+    setNum('admin_leader_chest_bust', leader.chest_bust);
+    setNum('admin_leader_waist', leader.waist);
+    setNum('admin_leader_neck', leader.neck);
+    setNum('admin_leader_shoulder', leader.shoulder);
+    setNum('admin_leader_sleeve', leader.sleeve);
+    setNum('admin_leader_top_length', leader.top_length);
+    setNum('admin_leader_bottom_length', leader.bottom_length);
+    setNum('admin_leader_hip', leader.hip);
+
+    document.getElementById('admin_leader_saree_length').value = leader.saree_length || '';
+    setNum('admin_leader_petticoat_length', leader.petticoat_length);
+    setNum('admin_leader_petticoat_waist', leader.petticoat_waist);
+    setNum('admin_leader_blouse_bust', leader.blouse_bust);
+    setNum('admin_leader_blouse_waist', leader.blouse_waist);
+    setNum('admin_leader_blouse_shoulder', leader.blouse_shoulder);
+    setNum('admin_leader_blouse_length', leader.blouse_length);
+    setNum('admin_leader_blouse_sleeve_length', leader.blouse_sleeve_length);
+    setNum('admin_leader_blouse_sleeve_round', leader.blouse_sleeve_round);
+    setNum('admin_leader_blouse_armhole', leader.blouse_armhole);
+    setNum('admin_leader_blouse_front_neck', leader.blouse_front_neck);
+    setNum('admin_leader_blouse_back_neck', leader.blouse_back_neck);
+
+    handleAdminLeaderGenderSwitch(leader.gender || 'MALE');
+
+    const legacyBox = document.getElementById('admin_legacy_box');
+    const legacySummary = document.getElementById('admin_legacy_summary');
+    if (legacyBox && legacySummary) {
+        if (leader.gender === 'FEMALE' && leader.has_legacy_shirt_pant) {
+            const parts = [];
+            const hasV = (v) => v !== null && v !== undefined && v !== '';
+            if (hasV(leader.chest_bust)) parts.push(`Chest/Bust: <b>${leader.chest_bust}"</b>`);
+            if (hasV(leader.waist)) parts.push(`Waist: <b>${leader.waist}"</b>`);
+            if (hasV(leader.shoulder)) parts.push(`Shoulder: <b>${leader.shoulder}"</b>`);
+            if (hasV(leader.neck)) parts.push(`Neck: <b>${leader.neck}"</b>`);
+            if (hasV(leader.sleeve)) parts.push(`Sleeve: <b>${leader.sleeve}"</b>`);
+            if (hasV(leader.top_length)) parts.push(`Shirt Length: <b>${leader.top_length}"</b>`);
+            if (hasV(leader.bottom_length)) parts.push(`Pant Length: <b>${leader.bottom_length}"</b>`);
+            if (hasV(leader.hip)) parts.push(`Hip: <b>${leader.hip}"</b>`);
+            legacySummary.innerHTML = parts.join(' · ');
+            legacyBox.classList.remove('hidden');
+        } else {
+            legacySummary.innerHTML = '';
+            legacyBox.classList.add('hidden');
+        }
+    }
+
     document.getElementById('admin_leader_form_title').textContent = `Edit Leader: ${leader.name}`;
+}
+
+function deleteAdminLeaderLegacy() {
+    const leaderId = document.getElementById('admin_leader_id').value;
+    const leaderName = document.getElementById('admin_leader_name').value || 'this leader';
+    if (!leaderId) return;
+    if (!confirm(`Delete previous shirt & pant measurements for ${leaderName}? Any new Saree & Blouse measurements will remain intact.`)) {
+        return;
+    }
+    const form = document.getElementById('admin_leader_delete_legacy_form');
+    if (form) {
+        form.action = `/leaders/${leaderId}/delete-legacy-measurements/`;
+        form.submit();
+    }
 }
 
 function resetAdminLeaderForm() {
@@ -1166,6 +1342,22 @@ function resetAdminLeaderForm() {
     document.getElementById('admin_leader_top_length').value = '';
     document.getElementById('admin_leader_bottom_length').value = '';
     document.getElementById('admin_leader_hip').value = '';
+    document.getElementById('admin_leader_saree_length').value = '';
+    document.getElementById('admin_leader_petticoat_length').value = '';
+    document.getElementById('admin_leader_petticoat_waist').value = '';
+    document.getElementById('admin_leader_blouse_bust').value = '';
+    document.getElementById('admin_leader_blouse_waist').value = '';
+    document.getElementById('admin_leader_blouse_shoulder').value = '';
+    document.getElementById('admin_leader_blouse_length').value = '';
+    document.getElementById('admin_leader_blouse_sleeve_length').value = '';
+    document.getElementById('admin_leader_blouse_sleeve_round').value = '';
+    document.getElementById('admin_leader_blouse_armhole').value = '';
+    document.getElementById('admin_leader_blouse_front_neck').value = '';
+    document.getElementById('admin_leader_blouse_back_neck').value = '';
+    const legacyBox = document.getElementById('admin_legacy_box');
+    if (legacyBox) legacyBox.classList.add('hidden');
+    const roleEl = document.getElementById('admin_leader_role');
+    if (roleEl) syncAdminLeaderGenderFromRole(roleEl.value);
     document.getElementById('admin_leader_form_title').textContent = 'Assign / Edit Unit Leader';
 }
 </script>

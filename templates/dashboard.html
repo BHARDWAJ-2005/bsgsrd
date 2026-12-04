@@ -639,9 +639,45 @@
             </div>
 
             <!-- Existing Leaders List (Cards) -->
+            <script>window.UNIT_LEADERS_MAP = window.UNIT_LEADERS_MAP || {};</script>
             <div class="space-y-3">
                 {% if unit_leaders %}
                     {% for l in unit_leaders %}
+                        <script>
+                            window.UNIT_LEADERS_MAP[{{ l.id }}] = {
+                                id: {{ l.id }},
+                                name: "{{ l.name|escapejs }}",
+                                role: "{{ l.role|escapejs }}",
+                                gender: "{{ l.gender|escapejs }}",
+                                designation: "{{ l.designation|default:''|escapejs }}",
+                                mobile: "{{ l.mobile|default:''|escapejs }}",
+                                email: "{{ l.email|default:''|escapejs }}",
+                                uniform_size: "{{ l.uniform_size|default:''|escapejs }}",
+                                shoe_size: "{{ l.shoe_size|default:''|escapejs }}",
+                                height_cm: "{% if l.height_cm is not None %}{{ l.height_cm }}{% endif %}",
+                                chest_bust: "{% if l.chest_bust is not None %}{{ l.chest_bust }}{% endif %}",
+                                waist: "{% if l.waist is not None %}{{ l.waist }}{% endif %}",
+                                neck: "{% if l.neck is not None %}{{ l.neck }}{% endif %}",
+                                shoulder: "{% if l.shoulder is not None %}{{ l.shoulder }}{% endif %}",
+                                sleeve: "{% if l.sleeve is not None %}{{ l.sleeve }}{% endif %}",
+                                top_length: "{% if l.top_length is not None %}{{ l.top_length }}{% endif %}",
+                                bottom_length: "{% if l.bottom_length is not None %}{{ l.bottom_length }}{% endif %}",
+                                hip: "{% if l.hip is not None %}{{ l.hip }}{% endif %}",
+                                saree_length: "{{ l.saree_length|default:''|escapejs }}",
+                                petticoat_length: "{% if l.petticoat_length is not None %}{{ l.petticoat_length }}{% endif %}",
+                                petticoat_waist: "{% if l.petticoat_waist is not None %}{{ l.petticoat_waist }}{% endif %}",
+                                blouse_bust: "{% if l.blouse_bust is not None %}{{ l.blouse_bust }}{% endif %}",
+                                blouse_waist: "{% if l.blouse_waist is not None %}{{ l.blouse_waist }}{% endif %}",
+                                blouse_shoulder: "{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}{% endif %}",
+                                blouse_length: "{% if l.blouse_length is not None %}{{ l.blouse_length }}{% endif %}",
+                                blouse_sleeve_length: "{% if l.blouse_sleeve_length is not None %}{{ l.blouse_sleeve_length }}{% endif %}",
+                                blouse_sleeve_round: "{% if l.blouse_sleeve_round is not None %}{{ l.blouse_sleeve_round }}{% endif %}",
+                                blouse_armhole: "{% if l.blouse_armhole is not None %}{{ l.blouse_armhole }}{% endif %}",
+                                blouse_front_neck: "{% if l.blouse_front_neck is not None %}{{ l.blouse_front_neck }}{% endif %}",
+                                blouse_back_neck: "{% if l.blouse_back_neck is not None %}{{ l.blouse_back_neck }}{% endif %}",
+                                has_legacy_shirt_pant: {% if l.has_legacy_shirt_pant_measurements %}true{% else %}false{% endif %}
+                            };
+                        </script>
                         <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-white hover:shadow-sm transition">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 mb-2">
                                 <div class="flex items-center space-x-2">
@@ -653,7 +689,7 @@
                                     </span>
                                 </div>
                                 <div class="flex items-center space-x-2">
-                                    <button type="button" onclick="openSchoolLeaderEditModal('{{ l.id }}', '{{ l.name|escapejs }}', '{{ l.role }}', '{{ l.gender }}', '{{ l.designation|default:''|escapejs }}', '{{ l.mobile|default:'' }}', '{{ l.email|default:'' }}', '{{ l.uniform_size|default:'' }}', '{{ l.shoe_size|default:'' }}', '{{ l.height_cm|default:'' }}', '{{ l.chest_bust|default:'' }}', '{{ l.waist|default:'' }}', '{{ l.neck|default:'' }}', '{{ l.shoulder|default:'' }}', '{{ l.sleeve|default:'' }}', '{{ l.top_length|default:'' }}', '{{ l.bottom_length|default:'' }}', '{{ l.hip|default:'' }}')" class="px-3 py-1 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg text-xs shadow-sm transition flex items-center space-x-1">
+                                    <button type="button" onclick="openSchoolLeaderEditById({{ l.id }})" class="px-3 py-1 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg text-xs shadow-sm transition flex items-center space-x-1">
                                         <span>✏️</span>
                                         <span>Edit Leader Details</span>
                                     </button>
@@ -679,28 +715,70 @@
                             <!-- Uniform Sizing & Tailoring Measurements -->
                             <div class="mt-3 pt-2.5 border-t border-slate-200">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Uniform & Tailoring Measurements</span>
-                                    <button type="button" onclick="openSchoolLeaderEditModal('{{ l.id }}', '{{ l.name|escapejs }}', '{{ l.role }}', '{{ l.gender }}', '{{ l.designation|default:''|escapejs }}', '{{ l.mobile|default:'' }}', '{{ l.email|default:'' }}', '{{ l.uniform_size|default:'' }}', '{{ l.shoe_size|default:'' }}', '{{ l.height_cm|default:'' }}', '{{ l.chest_bust|default:'' }}', '{{ l.waist|default:'' }}', '{{ l.neck|default:'' }}', '{{ l.shoulder|default:'' }}', '{{ l.sleeve|default:'' }}', '{{ l.top_length|default:'' }}', '{{ l.bottom_length|default:'' }}', '{{ l.hip|default:'' }}')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold rounded-lg border border-blue-200 text-[11px] transition">
-                                        ✏️ Edit Measurements
+                                    <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                        {% if l.gender == 'FEMALE' %}Saree &amp; Blouse Measurements{% else %}Uniform &amp; Tailoring Measurements{% endif %}
+                                    </span>
+                                    <button type="button" onclick="openSchoolLeaderEditById({{ l.id }})" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold rounded-lg border border-blue-200 text-[11px] transition">
+                                        ✏️ {% if l.gender == 'FEMALE' %}Enter / Edit Saree &amp; Blouse{% else %}Edit Measurements{% endif %}
                                     </button>
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200/80">
-                                    <div><span class="text-slate-500">Uniform Size:</span> <b class="text-blue-900">{% if l.uniform_size %}Size {{ l.uniform_size }}{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Shoe Size:</span> <b class="text-slate-800">{% if l.shoe_size %}Size {{ l.shoe_size }}{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Height:</span> <b class="text-slate-800">{% if l.height_cm %}{{ l.height_cm }} cm{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">{% if l.gender == 'MALE' %}Chest{% else %}Bust{% endif %}:</span> <b class="text-slate-800">{% if l.chest_bust %}{{ l.chest_bust }}"{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Waist:</span> <b class="text-slate-800">{% if l.waist %}{{ l.waist }}"{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Shoulder:</span> <b class="text-slate-800">{% if l.shoulder %}{{ l.shoulder }}"{% else %}—{% endif %}</b></div>
-                                    {% if l.gender == 'MALE' and l.neck %}
-                                    <div><span class="text-slate-500">Neck:</span> <b class="text-slate-800">{{ l.neck }}"</b></div>
+                                {% if l.gender == 'FEMALE' %}
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-emerald-200/80">
+                                        <div><span class="text-slate-500">Uniform / Blouse Size:</span> <b class="text-blue-900">{% if l.uniform_size %}Size {{ l.uniform_size }}{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Shoe Size:</span> <b class="text-slate-800">{% if l.shoe_size %}Size {{ l.shoe_size }}{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Height:</span> <b class="text-slate-800">{% if l.height_cm is not None %}{{ l.height_cm }} cm{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Saree Length:</span> <b class="text-emerald-900">{% if l.saree_length %}{{ l.saree_length }}{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Petticoat Length:</span> <b class="text-slate-800">{% if l.petticoat_length is not None %}{{ l.petticoat_length }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Petticoat Waist:</span> <b class="text-slate-800">{% if l.petticoat_waist is not None %}{{ l.petticoat_waist }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Blouse Bust:</span> <b class="text-slate-800">{% if l.blouse_bust is not None %}{{ l.blouse_bust }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Blouse Waist:</span> <b class="text-slate-800">{% if l.blouse_waist is not None %}{{ l.blouse_waist }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Blouse Shoulder:</span> <b class="text-slate-800">{% if l.blouse_shoulder is not None %}{{ l.blouse_shoulder }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Blouse Length:</span> <b class="text-slate-800">{% if l.blouse_length is not None %}{{ l.blouse_length }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Blouse Sleeve:</span> <b class="text-slate-800">{% if l.blouse_sleeve_length is not None %}{{ l.blouse_sleeve_length }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Sleeve Round:</span> <b class="text-slate-800">{% if l.blouse_sleeve_round is not None %}{{ l.blouse_sleeve_round }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Armhole:</span> <b class="text-slate-800">{% if l.blouse_armhole is not None %}{{ l.blouse_armhole }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Front Neck:</span> <b class="text-slate-800">{% if l.blouse_front_neck is not None %}{{ l.blouse_front_neck }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Back Neck:</span> <b class="text-slate-800">{% if l.blouse_back_neck is not None %}{{ l.blouse_back_neck }}"{% else %}—{% endif %}</b></div>
+                                    </div>
+                                    {% if l.has_legacy_shirt_pant_measurements %}
+                                        <div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                            <div class="text-amber-900">
+                                                <div class="font-bold">⚠️ Previous Shirt &amp; Pant Measurements (Preserved — No Data Deleted):</div>
+                                                <div class="text-amber-800 mt-0.5">
+                                                    {% if l.chest_bust is not None %}Chest/Bust: <b>{{ l.chest_bust }}"</b> · {% endif %}
+                                                    {% if l.waist is not None %}Waist: <b>{{ l.waist }}"</b> · {% endif %}
+                                                    {% if l.shoulder is not None %}Shoulder: <b>{{ l.shoulder }}"</b> · {% endif %}
+                                                    {% if l.neck is not None %}Neck: <b>{{ l.neck }}"</b> · {% endif %}
+                                                    {% if l.sleeve is not None %}Sleeve: <b>{{ l.sleeve }}"</b> · {% endif %}
+                                                    {% if l.top_length is not None %}Shirt Length: <b>{{ l.top_length }}"</b> · {% endif %}
+                                                    {% if l.bottom_length is not None %}Pant Length: <b>{{ l.bottom_length }}"</b> · {% endif %}
+                                                    {% if l.hip is not None %}Hip: <b>{{ l.hip }}"</b>{% endif %}
+                                                </div>
+                                            </div>
+                                            <form method="POST" action="{% url 'delete_leader_legacy_measurements' l.id %}" onsubmit="return confirm('Delete previous shirt & pant measurements for {{ l.name|escapejs }}? New Saree & Blouse measurements will remain intact.');" class="shrink-0">
+                                                {% csrf_token %}
+                                                <button type="submit" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-lg border border-red-200 text-[11px] transition">
+                                                    🗑️ Delete Previous Measurements
+                                                </button>
+                                            </form>
+                                        </div>
                                     {% endif %}
-                                    <div><span class="text-slate-500">Sleeve:</span> <b class="text-slate-800">{% if l.sleeve is not None %}{{ l.sleeve }}"{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Shirt Length:</span> <b class="text-slate-800">{% if l.top_length %}{{ l.top_length }}"{% else %}—{% endif %}</b></div>
-                                    <div><span class="text-slate-500">Pant Length:</span> <b class="text-slate-800">{% if l.bottom_length %}{{ l.bottom_length }}"{% else %}—{% endif %}</b></div>
-                                    {% if l.gender == 'FEMALE' and l.hip %}
-                                    <div><span class="text-slate-500">Hip:</span> <b class="text-slate-800">{{ l.hip }}"</b></div>
-                                    {% endif %}
-                                </div>
+                                {% else %}
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200/80">
+                                        <div><span class="text-slate-500">Uniform Size:</span> <b class="text-blue-900">{% if l.uniform_size %}Size {{ l.uniform_size }}{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Shoe Size:</span> <b class="text-slate-800">{% if l.shoe_size %}Size {{ l.shoe_size }}{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Height:</span> <b class="text-slate-800">{% if l.height_cm is not None %}{{ l.height_cm }} cm{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Chest:</span> <b class="text-slate-800">{% if l.chest_bust is not None %}{{ l.chest_bust }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Waist:</span> <b class="text-slate-800">{% if l.waist is not None %}{{ l.waist }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Shoulder:</span> <b class="text-slate-800">{% if l.shoulder is not None %}{{ l.shoulder }}"{% else %}—{% endif %}</b></div>
+                                        {% if l.neck is not None %}
+                                        <div><span class="text-slate-500">Neck:</span> <b class="text-slate-800">{{ l.neck }}"</b></div>
+                                        {% endif %}
+                                        <div><span class="text-slate-500">Sleeve:</span> <b class="text-slate-800">{% if l.sleeve is not None %}{{ l.sleeve }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Shirt Length:</span> <b class="text-slate-800">{% if l.top_length is not None %}{{ l.top_length }}"{% else %}—{% endif %}</b></div>
+                                        <div><span class="text-slate-500">Pant Length:</span> <b class="text-slate-800">{% if l.bottom_length is not None %}{{ l.bottom_length }}"{% else %}—{% endif %}</b></div>
+                                    </div>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -870,45 +948,130 @@
             <!-- Tailoring Specifications -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                 <div class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
-                    <span>Tailoring Measurements (Inches)</span>
+                    <span id="lm_meas_heading">Tailoring Measurements (Inches)</span>
                     <span class="text-[10px] text-slate-500 font-normal">0.5 increments accepted</span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold" id="lm_chest_bust_lbl">Chest / Bust</label>
-                        <input type="number" step="0.5" name="chest_bust" id="lm_chest_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                <!-- MALE: Shirt & Pant Measurements -->
+                <div id="lm_male_measurements" class="space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold" id="lm_chest_bust_lbl">Chest</label>
+                            <input type="number" step="0.5" name="chest_bust" id="lm_chest_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold">Waist</label>
+                            <input type="number" step="0.5" name="waist" id="lm_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold">Shoulder</label>
+                            <input type="number" step="0.5" name="shoulder" id="lm_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 18">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold">Sleeve</label>
+                            <input type="number" step="0.5" min="0" name="sleeve" id="lm_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 24">
+                        </div>
                     </div>
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold">Waist</label>
-                        <input type="number" step="0.5" name="waist" id="lm_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold">Shoulder</label>
-                        <input type="number" step="0.5" name="shoulder" id="lm_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 18">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold">Sleeve</label>
-                        <input type="number" step="0.5" min="0" name="sleeve" id="lm_sleeve" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 24">
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div id="lm_neck_box">
+                            <label class="text-[10px] text-slate-600 block font-bold">Neck</label>
+                            <input type="number" step="0.5" name="neck" id="lm_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15.5">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold" id="lm_top_lbl">Shirt Length</label>
+                            <input type="number" step="0.5" name="top_length" id="lm_top_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 29">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-600 block font-bold" id="lm_bot_lbl">Pant Length</label>
+                            <input type="number" step="0.5" name="bottom_length" id="lm_bottom_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 40">
+                        </div>
+                        <div id="lm_hip_box" class="hidden">
+                            <label class="text-[10px] text-slate-600 block font-bold">Hip</label>
+                            <input type="number" step="0.5" name="hip" id="lm_hip" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                        </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div id="lm_neck_box">
-                        <label class="text-[10px] text-slate-600 block font-bold">Neck</label>
-                        <input type="number" step="0.5" name="neck" id="lm_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15.5">
+                <!-- FEMALE: Saree & Blouse Measurements ONLY -->
+                <div id="lm_female_measurements" class="hidden space-y-3">
+                    <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg space-y-2">
+                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Saree &amp; Petticoat (Inskirt)</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Saree Length</label>
+                                <select name="saree_length" id="lm_saree_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                    <option value="">Select Saree Length</option>
+                                    <option value="5.5m">5.5 m (Standard Saree)</option>
+                                    <option value="6.0m">6.0 m</option>
+                                    <option value="6.2m">6.2 m (With Blouse Piece)</option>
+                                    <option value="6.5m">6.5 m</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Petticoat Length (in)</label>
+                                <input type="number" step="0.5" min="0" name="petticoat_length" id="lm_petticoat_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Petticoat Waist (in)</label>
+                                <input type="number" step="0.5" min="0" name="petticoat_waist" id="lm_petticoat_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 32">
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold" id="lm_top_lbl">Shirt Length</label>
-                        <input type="number" step="0.5" name="top_length" id="lm_top_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 29">
+
+                    <div class="p-3 bg-white border border-emerald-200 rounded-lg space-y-2">
+                        <div class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">Blouse Tailoring Measurements (Inches)</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Bust (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_bust" id="lm_blouse_bust" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 36">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Blouse Waist (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_waist" id="lm_blouse_waist" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 30">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Shoulder (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_shoulder" id="lm_blouse_shoulder" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14.5">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Blouse Length (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_length" id="lm_blouse_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 14">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Sleeve Length (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_sleeve_length" id="lm_blouse_sleeve_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6 or 9">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Sleeve Round (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_sleeve_round" id="lm_blouse_sleeve_round" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 11">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Armhole (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_armhole" id="lm_blouse_armhole" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 15">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Front Neck Depth (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_front_neck" id="lm_blouse_front_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 6.5">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-600 block font-bold">Back Neck Depth (in)</label>
+                                <input type="number" step="0.5" min="0" name="blouse_back_neck" id="lm_blouse_back_neck" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 8">
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="text-[10px] text-slate-600 block font-bold" id="lm_bot_lbl">Pant Length</label>
-                        <input type="number" step="0.5" name="bottom_length" id="lm_bottom_length" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 40">
-                    </div>
-                    <div id="lm_hip_box" class="hidden">
-                        <label class="text-[10px] text-slate-600 block font-bold">Hip</label>
-                        <input type="number" step="0.5" name="hip" id="lm_hip" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs" placeholder="e.g. 38">
+
+                    <!-- Preserved Legacy Shirt & Pant Notice + Optional Delete Action -->
+                    <div id="lm_legacy_box" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2 text-[11px]">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-amber-900">⚠️ Previous Shirt &amp; Pant Measurements (Preserved)</div>
+                                <div id="lm_legacy_summary" class="text-amber-800 mt-0.5"></div>
+                            </div>
+                            <button type="button" onclick="deleteLeaderLegacyFromModal('lm')" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-lg border border-red-200 text-[11px] shrink-0 transition">
+                                🗑️ Delete Previous Measurements
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -917,6 +1080,9 @@
                 <button type="button" onclick="closeModal('leaderMeasurementModal')" class="px-4 py-2 text-xs font-semibold text-slate-600">Cancel</button>
                 <button type="submit" class="px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow">Save Unit Leader Information</button>
             </div>
+        </form>
+        <form id="lm_delete_legacy_form" method="POST" action="" class="hidden">
+            {% csrf_token %}
         </form>
     </div>
 </div>

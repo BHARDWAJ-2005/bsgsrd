@@ -939,6 +939,44 @@ def delete_student_view(request, student_id):
 # UNIT LEADERS MANAGEMENT (DISTRICT ADMIN ONLY)
 # ==========================================
 
+def _apply_leader_measurements_from_post(leader, post_data):
+    """
+    Applies gender-appropriate tailoring measurements to a UnitLeader.
+    Female leaders use Saree & Blouse fields only so preserved legacy shirt/pant
+    measurements are never silently overwritten unless explicitly deleted.
+    """
+    def parse_dec(k):
+        v = post_data.get(k, '').strip()
+        try:
+            return Decimal(v) if v else None
+        except Exception:
+            return None
+
+    leader.height_cm = parse_dec('height_cm')
+    if leader.gender == 'FEMALE':
+        leader.saree_length = post_data.get('saree_length', '').strip()
+        leader.petticoat_length = parse_dec('petticoat_length')
+        leader.petticoat_waist = parse_dec('petticoat_waist')
+        leader.blouse_bust = parse_dec('blouse_bust')
+        leader.blouse_waist = parse_dec('blouse_waist')
+        leader.blouse_shoulder = parse_dec('blouse_shoulder')
+        leader.blouse_length = parse_dec('blouse_length')
+        leader.blouse_sleeve_length = parse_dec('blouse_sleeve_length')
+        leader.blouse_sleeve_round = parse_dec('blouse_sleeve_round')
+        leader.blouse_armhole = parse_dec('blouse_armhole')
+        leader.blouse_front_neck = parse_dec('blouse_front_neck')
+        leader.blouse_back_neck = parse_dec('blouse_back_neck')
+    else:
+        leader.chest_bust = parse_dec('chest_bust')
+        leader.waist = parse_dec('waist')
+        leader.neck = parse_dec('neck')
+        leader.shoulder = parse_dec('shoulder')
+        leader.sleeve = parse_dec('sleeve')
+        leader.top_length = parse_dec('top_length')
+        leader.bottom_length = parse_dec('bottom_length')
+        leader.hip = parse_dec('hip')
+
+
 @login_required
 @require_POST
 def save_leader_view(request):
@@ -1020,16 +1058,8 @@ def save_leader_view(request):
     leader.email = email
     leader.uniform_size = uniform_size
     leader.shoe_size = shoe_size
-    leader.height_cm = parse_dec('height_cm')
     leader.is_frozen = True
-    leader.chest_bust = parse_dec('chest_bust')
-    leader.waist = parse_dec('waist')
-    leader.neck = parse_dec('neck')
-    leader.shoulder = parse_dec('shoulder')
-    leader.sleeve = parse_dec('sleeve')
-    leader.top_length = parse_dec('top_length')
-    leader.bottom_length = parse_dec('bottom_length')
-    leader.hip = parse_dec('hip')
+    _apply_leader_measurements_from_post(leader, request.POST)
     leader.save()
 
     actor = "District Admin" if is_admin else f"School '{school.name}'"
@@ -1097,15 +1127,28 @@ def api_get_school_leaders(request, school_id):
             'email': l.email,
             'uniform_size': l.uniform_size,
             'shoe_size': l.shoe_size,
-            'height_cm': float(l.height_cm) if l.height_cm else None,
-            'chest_bust': float(l.chest_bust) if l.chest_bust else None,
-            'waist': float(l.waist) if l.waist else None,
-            'neck': float(l.neck) if l.neck else None,
+            'height_cm': float(l.height_cm) if l.height_cm is not None else None,
+            'chest_bust': float(l.chest_bust) if l.chest_bust is not None else None,
+            'waist': float(l.waist) if l.waist is not None else None,
+            'neck': float(l.neck) if l.neck is not None else None,
             'shoulder': float(l.shoulder) if l.shoulder is not None else None,
             'sleeve': float(l.sleeve) if l.sleeve is not None else None,
-            'top_length': float(l.top_length) if l.top_length else None,
-            'bottom_length': float(l.bottom_length) if l.bottom_length else None,
-            'hip': float(l.hip) if l.hip else None,
+            'top_length': float(l.top_length) if l.top_length is not None else None,
+            'bottom_length': float(l.bottom_length) if l.bottom_length is not None else None,
+            'hip': float(l.hip) if l.hip is not None else None,
+            'saree_length': l.saree_length,
+            'petticoat_length': float(l.petticoat_length) if l.petticoat_length is not None else None,
+            'petticoat_waist': float(l.petticoat_waist) if l.petticoat_waist is not None else None,
+            'blouse_bust': float(l.blouse_bust) if l.blouse_bust is not None else None,
+            'blouse_waist': float(l.blouse_waist) if l.blouse_waist is not None else None,
+            'blouse_shoulder': float(l.blouse_shoulder) if l.blouse_shoulder is not None else None,
+            'blouse_length': float(l.blouse_length) if l.blouse_length is not None else None,
+            'blouse_sleeve_length': float(l.blouse_sleeve_length) if l.blouse_sleeve_length is not None else None,
+            'blouse_sleeve_round': float(l.blouse_sleeve_round) if l.blouse_sleeve_round is not None else None,
+            'blouse_armhole': float(l.blouse_armhole) if l.blouse_armhole is not None else None,
+            'blouse_front_neck': float(l.blouse_front_neck) if l.blouse_front_neck is not None else None,
+            'blouse_back_neck': float(l.blouse_back_neck) if l.blouse_back_neck is not None else None,
+            'has_legacy_shirt_pant': l.has_legacy_shirt_pant_measurements,
         })
     return JsonResponse({'success': True, 'school_name': school.name, 'udise_code': school.udise_code, 'leaders': leaders})
 
@@ -1122,27 +1165,12 @@ def update_leader_measurements_view(request, leader_id):
             return JsonResponse({'success': False, 'message': 'Permission denied.'}, status=403)
         leader = get_object_or_404(UnitLeader, pk=leader_id, school=user_school)
 
-    def parse_dec(k):
-        v = request.POST.get(k, '').strip()
-        try:
-            return Decimal(v) if v else None
-        except Exception:
-            return None
-
     uniform_size = request.POST.get('uniform_size', leader.uniform_size).strip()
     shoe_size = request.POST.get('shoe_size', leader.shoe_size).strip()
 
     leader.uniform_size = uniform_size
     leader.shoe_size = shoe_size
-    leader.height_cm = parse_dec('height_cm')
-    leader.chest_bust = parse_dec('chest_bust')
-    leader.waist = parse_dec('waist')
-    leader.neck = parse_dec('neck')
-    leader.shoulder = parse_dec('shoulder')
-    leader.sleeve = parse_dec('sleeve')
-    leader.top_length = parse_dec('top_length')
-    leader.bottom_length = parse_dec('bottom_length')
-    leader.hip = parse_dec('hip')
+    _apply_leader_measurements_from_post(leader, request.POST)
     leader.save()
 
     AuditLog.objects.create(
@@ -1162,6 +1190,45 @@ def update_leader_measurements_view(request, leader_id):
         })
 
     messages.success(request, f"Uniform measurements for Unit Leader {leader.name} saved successfully!")
+    if request.user.is_superuser or request.user.is_staff:
+        return redirect('district_dashboard')
+    return redirect('school_dashboard')
+
+
+@login_required
+@require_POST
+def delete_leader_legacy_measurements_view(request, leader_id):
+    """
+    Explicitly deletes preserved legacy shirt & pant measurements for a female Unit Leader
+    without affecting her Saree & Blouse measurements or any other leader data.
+    """
+    if request.user.is_superuser or request.user.is_staff:
+        leader = get_object_or_404(UnitLeader, pk=leader_id)
+    else:
+        user_school = getattr(request.user, 'school_profile', None)
+        if not user_school:
+            return JsonResponse({'success': False, 'message': 'Permission denied.'}, status=403)
+        leader = get_object_or_404(UnitLeader, pk=leader_id, school=user_school)
+
+    leader.clear_legacy_shirt_pant_measurements()
+
+    AuditLog.objects.create(
+        school=leader.school,
+        user=request.user,
+        action="DELETE_LEADER_LEGACY_MEASUREMENTS",
+        target_type="UnitLeader",
+        target_id=str(leader.id),
+        description=f"Cleared previous shirt & pant measurements for Unit Leader '{leader.name}' ({leader.get_role_display()}).",
+        ip_address=get_client_ip(request)
+    )
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('is_ajax') == '1':
+        return JsonResponse({
+            'success': True,
+            'message': f"Previous shirt & pant measurements cleared for {leader.name}."
+        })
+
+    messages.success(request, f"Previous shirt & pant measurements cleared for {leader.name}.")
     if request.user.is_superuser or request.user.is_staff:
         return redirect('district_dashboard')
     return redirect('school_dashboard')
