@@ -1,5 +1,6 @@
 import io
 from datetime import datetime
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.platypus import (
@@ -218,22 +219,26 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
     story.append(banner_table)
     story.append(Spacer(1, 5))
 
+    # Fetch prefetched relations once (0 extra DB queries when prefetch_related is used)
+    all_students = list(school.students.all())
+    all_leaders = list(school.unit_leaders.all())
+
     # 3. School Details Table
-    enrolled_classes = sorted(list(set(school.students.values_list('class_level', flat=True))))
+    enrolled_classes = sorted({s.class_level for s in all_students if s.class_level is not None})
     classes_str = ", ".join(str(c) for c in enrolled_classes) if enrolled_classes else "6, 7, 8, 9, 10"
 
     school_info = [
         [
             Paragraph("School", cell_meta_label),
-            Paragraph(school.name, cell_meta_val_bold),
+            Paragraph(xml_escape(school.name), cell_meta_val_bold),
             Paragraph("UDISE code", cell_meta_label),
             Paragraph(str(school.udise_code), cell_meta_val),
             Paragraph("Mandal", cell_meta_label),
-            Paragraph(school.mandal.name if school.mandal else "—", cell_meta_val)
+            Paragraph(xml_escape(school.mandal.name) if school.mandal else "—", cell_meta_val)
         ],
         [
             Paragraph("School type", cell_meta_label),
-            Paragraph(school.get_school_type_display(), cell_meta_val),
+            Paragraph(xml_escape(school.get_school_type_display()), cell_meta_val),
             Paragraph("Classes", cell_meta_label),
             Paragraph(classes_str, cell_meta_val),
             Paragraph("Generated on", cell_meta_label),
@@ -257,18 +262,20 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
     # 4. Summary Table
     story.append(Paragraph("Summary", sec_heading_blue))
 
-    boys_enrolled = school.boys_enrolled_count()
-    boys_short = school.students.filter(gender='BOY', detail_level=StudentDetailLevel.SHORT).count()
-    boys_brief = school.students.filter(gender='BOY', detail_level=StudentDetailLevel.BRIEF).count()
+    boys_qs = sorted([s for s in all_students if s.gender == 'BOY'], key=lambda s: (s.class_level or 0, s.name or ''))
+    boys_enrolled = len(boys_qs)
+    boys_short = sum(1 for s in boys_qs if s.detail_level == StudentDetailLevel.SHORT)
+    boys_brief = sum(1 for s in boys_qs if s.detail_level == StudentDetailLevel.BRIEF)
     boys_vacant = max(0, school.boys_quota - boys_enrolled)
 
-    girls_enrolled = school.girls_enrolled_count()
-    girls_short = school.students.filter(gender='GIRL', detail_level=StudentDetailLevel.SHORT).count()
-    girls_brief = school.students.filter(gender='GIRL', detail_level=StudentDetailLevel.BRIEF).count()
+    girls_qs = sorted([s for s in all_students if s.gender == 'GIRL'], key=lambda s: (s.class_level or 0, s.name or ''))
+    girls_enrolled = len(girls_qs)
+    girls_short = sum(1 for s in girls_qs if s.detail_level == StudentDetailLevel.SHORT)
+    girls_brief = sum(1 for s in girls_qs if s.detail_level == StudentDetailLevel.BRIEF)
     girls_vacant = max(0, school.girls_quota - girls_enrolled)
 
     leader_quota = school.max_leaders_count()
-    leader_enrolled = school.unit_leaders.count()
+    leader_enrolled = len(all_leaders)
     leader_vacant = max(0, leader_quota - leader_enrolled)
 
     sum_data = [
@@ -280,15 +287,21 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
             Paragraph("Brief details", th_style),
             Paragraph("Vacant", th_style)
         ],
-        [Paragraph("Scouts (Boys)", td_style_left), Paragraph(str(school.boys_quota), td_style_center), Paragraph(str(boys_enrolled), td_style_center), Paragraph(str(boys_short), td_style_center), Paragraph(str(boys_brief), td_style_center), Paragraph(str(boys_vacant), td_style_center)],
-        [Paragraph("Guides (Girls)", td_style_left), Paragraph(str(school.girls_quota), td_style_center), Paragraph(str(girls_enrolled), td_style_center), Paragraph(str(girls_short), td_style_center), Paragraph(str(girls_brief), td_style_center), Paragraph(str(girls_vacant), td_style_center)],
-        [Paragraph("Unit leaders", td_style_left), Paragraph(str(leader_quota), td_style_center), Paragraph(str(leader_enrolled), td_style_center), Paragraph("", td_style_center), Paragraph("", td_style_center), Paragraph(str(leader_vacant), td_style_center)],
+        ["Scouts (Boys)", str(school.boys_quota), str(boys_enrolled), str(boys_short), str(boys_brief), str(boys_vacant)],
+        ["Guides (Girls)", str(school.girls_quota), str(girls_enrolled), str(girls_short), str(girls_brief), str(girls_vacant)],
+        ["Unit leaders", str(leader_quota), str(leader_enrolled), "", "", str(leader_vacant)],
     ]
     sum_table = Table(sum_data, colWidths=[110, 80, 80, 85, 85, 83.27])
     sum_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#18335C')),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),
+        ('LEADING', (0, 1), (-1, -1), 7.5),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#0F172A')),
+        ('ALIGN', (0, 1), (0, -1), 'LEFT'),
+        ('ALIGN', (1, 1), (-1, -1), 'CENTER'),
         ('TOPPADDING', (0, 0), (-1, -1), 2.5),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
         ('LEFTPADDING', (0, 0), (-1, -1), 4),
@@ -311,8 +324,8 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
     ]
 
     # Pre-populate rows for Scout Master and Guide Captain
-    scout_master = school.unit_leaders.filter(role__in=['SCOUT_MASTER', 'CUB_MASTER']).first()
-    guide_captain = school.unit_leaders.filter(role__in=['GUIDE_CAPTAIN', 'FLOCK_LEADER']).first()
+    scout_master = next((l for l in all_leaders if l.role in ('SCOUT_MASTER', 'CUB_MASTER')), None)
+    guide_captain = next((l for l in all_leaders if l.role in ('GUIDE_CAPTAIN', 'FLOCK_LEADER')), None)
 
     def format_leader_meas(ldr):
         if not ldr:
@@ -436,13 +449,17 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2563EB')),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),
+        ('LEADING', (0, 1), (-1, -1), 7.5),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#0F172A')),
+        ('ALIGN', (0, 1), (-1, -1), 'CENTER'),
         ('TOPPADDING', (0, 0), (-1, -1), 2),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
         ('LEFTPADDING', (0, 0), (-1, -1), 2),
         ('RIGHTPADDING', (0, 0), (-1, -1), 2),
     ]
 
-    boys_qs = list(school.students.filter(gender='BOY').order_by('class_level', 'name'))
     boys_count = len(boys_qs)
 
     if boys_count > 0:
@@ -452,21 +469,21 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         for idx, s in enumerate(boys_qs, start=1):
             det_label = "Brief" if s.detail_level == StudentDetailLevel.BRIEF else "Short"
             boys_data.append([
-                Paragraph(str(idx), td_style_center),
-                Paragraph(s.name, td_style_left_bold),
-                Paragraph(s.father_name, td_style_left),
-                Paragraph(str(s.class_level), td_style_center),
-                Paragraph(str(s.uniform_size or ""), td_style_center),
-                Paragraph(str(s.height_cm or ""), td_style_center),
-                Paragraph(str(s.chest or ""), td_style_center),
-                Paragraph(str(s.waist or ""), td_style_center),
-                Paragraph(str(s.neck or ""), td_style_center),
-                Paragraph(str(s.shoulder or ""), td_style_center),
-                Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
-                Paragraph(str(s.shirt_length or ""), td_style_center),
-                Paragraph(str(s.pant_length or ""), td_style_center),
-                Paragraph(str(s.shoe_size or ""), td_style_center),
-                Paragraph(det_label, td_style_center),
+                str(idx),
+                Paragraph(xml_escape(s.name), td_style_left_bold),
+                Paragraph(xml_escape(s.father_name), td_style_left),
+                str(s.class_level),
+                str(s.uniform_size or ""),
+                str(s.height_cm or ""),
+                str(s.chest or ""),
+                str(s.waist or ""),
+                str(s.neck or ""),
+                str(s.shoulder or ""),
+                str(s.sleeve) if s.sleeve is not None else "",
+                str(s.shirt_length or ""),
+                str(s.pant_length or ""),
+                str(s.shoe_size or ""),
+                det_label,
             ])
 
         boys_table = Table(boys_data, colWidths=boys_col_widths, repeatRows=1)
@@ -506,13 +523,17 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#7C3AED')),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 6.5),
+        ('LEADING', (0, 1), (-1, -1), 7.5),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#0F172A')),
+        ('ALIGN', (0, 1), (-1, -1), 'CENTER'),
         ('TOPPADDING', (0, 0), (-1, -1), 2),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
         ('LEFTPADDING', (0, 0), (-1, -1), 2),
         ('RIGHTPADDING', (0, 0), (-1, -1), 2),
     ]
 
-    girls_qs = list(school.students.filter(gender='GIRL').order_by('class_level', 'name'))
     girls_count = len(girls_qs)
 
     if girls_count > 0:
@@ -521,21 +542,21 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         for idx, s in enumerate(girls_qs, start=1):
             det_label = "Brief" if s.detail_level == StudentDetailLevel.BRIEF else "Short"
             girls_data.append([
-                Paragraph(str(idx), td_style_center),
-                Paragraph(s.name, td_style_left_bold),
-                Paragraph(s.father_name, td_style_left),
-                Paragraph(str(s.class_level), td_style_center),
-                Paragraph(str(s.uniform_size or ""), td_style_center),
-                Paragraph(str(s.height_cm or ""), td_style_center),
-                Paragraph(str(s.bust or ""), td_style_center),
-                Paragraph(str(s.waist or ""), td_style_center),
-                Paragraph(str(s.hip or ""), td_style_center),
-                Paragraph(str(s.shoulder or ""), td_style_center),
-                Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
-                Paragraph(str(s.kameez_length or ""), td_style_center),
-                Paragraph(str(s.salwar_length or ""), td_style_center),
-                Paragraph(str(s.shoe_size or ""), td_style_center),
-                Paragraph(det_label, td_style_center),
+                str(idx),
+                Paragraph(xml_escape(s.name), td_style_left_bold),
+                Paragraph(xml_escape(s.father_name), td_style_left),
+                str(s.class_level),
+                str(s.uniform_size or ""),
+                str(s.height_cm or ""),
+                str(s.bust or ""),
+                str(s.waist or ""),
+                str(s.hip or ""),
+                str(s.shoulder or ""),
+                str(s.sleeve) if s.sleeve is not None else "",
+                str(s.kameez_length or ""),
+                str(s.salwar_length or ""),
+                str(s.shoe_size or ""),
+                det_label,
             ])
         girls_table = Table(girls_data, colWidths=girls_col_widths, repeatRows=1)
         girls_table.setStyle(TableStyle(table_style_girls))

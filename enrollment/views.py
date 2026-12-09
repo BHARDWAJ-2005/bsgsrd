@@ -1369,7 +1369,7 @@ def district_export_mandal_pdf_zip_view(request):
 
     zip_buffer = io.BytesIO()
     seen_paths = set()
-    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_STORED) as zf:
         for school in schools:
             mandal_name = _sanitize_zip_part(
                 school.mandal.name if school.mandal else "",
@@ -1384,15 +1384,17 @@ def district_export_mandal_pdf_zip_view(request):
             pdf_io = generate_school_pdf_report(school)
             zf.writestr(arcname, pdf_io.getvalue())
 
-    zip_buffer.seek(0)
+    zip_bytes = zip_buffer.getvalue()
     if selected_mandal:
         safe_mandal = _sanitize_zip_part(selected_mandal.name, "Mandal").replace(' ', '_')
         zip_filename = f"BSG_{safe_mandal}_PDFs.zip"
     else:
         zip_filename = f"{root_folder}.zip"
 
-    response = HttpResponse(zip_buffer.getvalue(), content_type='application/zip')
+    response = HttpResponse(zip_bytes, content_type='application/zip')
     response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
+    response['Content-Length'] = len(zip_bytes)
+    response['Cache-Control'] = 'no-store'
     return response
 
 
@@ -1904,7 +1906,7 @@ def district_export_mandal_pdf_zip_view(request):
 
     zip_buffer = io.BytesIO()
     seen_paths = set()
-    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_STORED) as zf:
         for school in schools:
             mandal_name = _sanitize_zip_part(
                 school.mandal.name if school.mandal else "",
@@ -1919,15 +1921,17 @@ def district_export_mandal_pdf_zip_view(request):
             pdf_io = generate_school_pdf_report(school)
             zf.writestr(arcname, pdf_io.getvalue())
 
-    zip_buffer.seek(0)
+    zip_bytes = zip_buffer.getvalue()
     if selected_mandal:
         safe_mandal = _sanitize_zip_part(selected_mandal.name, "Mandal").replace(' ', '_')
         zip_filename = f"BSG_{safe_mandal}_PDFs.zip"
     else:
         zip_filename = f"{root_folder}.zip"
 
-    response = HttpResponse(zip_buffer.getvalue(), content_type='application/zip')
+    response = HttpResponse(zip_bytes, content_type='application/zip')
     response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
+    response['Content-Length'] = len(zip_bytes)
+    response['Cache-Control'] = 'no-store'
     return response
 
 
