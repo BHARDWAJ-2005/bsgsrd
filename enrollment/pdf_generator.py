@@ -3,7 +3,7 @@ from datetime import datetime
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.pdfgen import canvas
@@ -39,8 +39,8 @@ class NumberedCanvas(canvas.Canvas):
 
 def generate_school_pdf_report(school: School) -> io.BytesIO:
     """
-    Generates an exact 2-page Bharat Scouts and Guides Unit Enrollment & Uniform Measurement Report
-    matching the official district layout and typography.
+    Generates the Bharat Scouts and Guides Unit Enrollment & Uniform Measurement Report
+    with natural page flow and repeated table headers (no wasted page-1 whitespace).
     """
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -98,7 +98,8 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         leading=12,
         textColor=colors.HexColor('#1A365D'),
         spaceBefore=5,
-        spaceAfter=2
+        spaceAfter=2,
+        keepWithNext=True
     )
     sec_heading_boys = ParagraphStyle(
         'SecHeadingBoys',
@@ -108,7 +109,8 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         leading=12,
         textColor=colors.HexColor('#1A365D'),
         spaceBefore=5,
-        spaceAfter=2
+        spaceAfter=2,
+        keepWithNext=True
     )
     sec_heading_girls = ParagraphStyle(
         'SecHeadingGirls',
@@ -118,7 +120,8 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
         leading=12,
         textColor=colors.HexColor('#6B21A8'),
         spaceBefore=5,
-        spaceAfter=2
+        spaceAfter=2,
+        keepWithNext=True
     )
     cell_meta_label = ParagraphStyle(
         'MetaLabel',
@@ -445,14 +448,10 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
     if boys_count > 0:
         story.append(Paragraph(f"Boys – Scouts ({boys_count} of {school.boys_quota})", sec_heading_boys))
 
-        # Rows 0-10 on page 1, rows 10+ on page 2 (if co-ed standard 16+16 layout)
-        p1_boys = boys_qs[:10]
-        p2_boys = boys_qs[10:]
-
-        boys_p1_data = [make_boys_header()]
-        for idx, s in enumerate(p1_boys, start=1):
+        boys_data = [make_boys_header()]
+        for idx, s in enumerate(boys_qs, start=1):
             det_label = "Brief" if s.detail_level == StudentDetailLevel.BRIEF else "Short"
-            boys_p1_data.append([
+            boys_data.append([
                 Paragraph(str(idx), td_style_center),
                 Paragraph(s.name, td_style_left_bold),
                 Paragraph(s.father_name, td_style_left),
@@ -470,42 +469,12 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
                 Paragraph(det_label, td_style_center),
             ])
 
-        boys_p1_table = Table(boys_p1_data, colWidths=boys_col_widths)
-        boys_p1_table.setStyle(TableStyle(table_style_boys))
-        story.append(boys_p1_table)
-
-        if p2_boys:
-            story.append(PageBreak())
-            boys_p2_data = [make_boys_header()]
-            for idx, s in enumerate(p2_boys, start=11):
-                det_label = "Brief" if s.detail_level == StudentDetailLevel.BRIEF else "Short"
-                boys_p2_data.append([
-                    Paragraph(str(idx), td_style_center),
-                    Paragraph(s.name, td_style_left_bold),
-                    Paragraph(s.father_name, td_style_left),
-                    Paragraph(str(s.class_level), td_style_center),
-                    Paragraph(str(s.uniform_size or ""), td_style_center),
-                    Paragraph(str(s.height_cm or ""), td_style_center),
-                    Paragraph(str(s.chest or ""), td_style_center),
-                    Paragraph(str(s.waist or ""), td_style_center),
-                    Paragraph(str(s.neck or ""), td_style_center),
-                    Paragraph(str(s.shoulder or ""), td_style_center),
-                    Paragraph(str(s.sleeve) if s.sleeve is not None else "", td_style_center),
-                    Paragraph(str(s.shirt_length or ""), td_style_center),
-                    Paragraph(str(s.pant_length or ""), td_style_center),
-                    Paragraph(str(s.shoe_size or ""), td_style_center),
-                    Paragraph(det_label, td_style_center),
-                ])
-            boys_p2_table = Table(boys_p2_data, colWidths=boys_col_widths)
-            boys_p2_table.setStyle(TableStyle(table_style_boys))
-            story.append(boys_p2_table)
-            story.append(Spacer(1, 2))
-            story.append(Paragraph("Height in cm; all other measurements in inches.", note_style))
-            story.append(Spacer(1, 6))
-        else:
-            story.append(Spacer(1, 2))
-            story.append(Paragraph("Height in cm; all other measurements in inches.", note_style))
-            story.append(Spacer(1, 6))
+        boys_table = Table(boys_data, colWidths=boys_col_widths, repeatRows=1)
+        boys_table.setStyle(TableStyle(table_style_boys))
+        story.append(boys_table)
+        story.append(Spacer(1, 2))
+        story.append(Paragraph("Height in cm; all other measurements in inches.", note_style))
+        story.append(Spacer(1, 6))
     elif 'BOY' in school.allowed_genders():
         story.append(Paragraph(f"Boys – Scouts (0 of {school.boys_quota})", sec_heading_boys))
         story.append(Paragraph("<i>No scout enrollments recorded.</i>", td_style_left))
@@ -568,7 +537,7 @@ def generate_school_pdf_report(school: School) -> io.BytesIO:
                 Paragraph(str(s.shoe_size or ""), td_style_center),
                 Paragraph(det_label, td_style_center),
             ])
-        girls_table = Table(girls_data, colWidths=girls_col_widths)
+        girls_table = Table(girls_data, colWidths=girls_col_widths, repeatRows=1)
         girls_table.setStyle(TableStyle(table_style_girls))
         story.append(girls_table)
         story.append(Spacer(1, 2))
