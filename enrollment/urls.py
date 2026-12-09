@@ -48,6 +48,7 @@ urlpatterns = [
     path('district/schools/<str:udise_code>/export/excel/', views.district_export_school_excel_view, name='district_export_school_excel'),
     path('district/schools/<str:udise_code>/export/pdf/', views.district_export_school_pdf_view, name='district_export_school_pdf'),
     path('district/export/excel/', views.district_export_excel_view, name='district_export_excel'),
+    path('district/export/pdf-zip/', views.district_export_mandal_pdf_zip_view, name='district_export_mandal_pdf_zip'),
 
     # Circulars & Photo Gallery (District Admin)
     path('district/circulars/upload/', views.district_upload_circular_view, name='district_upload_circular'),

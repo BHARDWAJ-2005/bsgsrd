@@ -1,5 +1,8 @@
+import io
 import json
 import os
+import re
+import zipfile
 from decimal import Decimal
 from datetime import datetime
 from django.conf import settings
@@ -1326,6 +1329,73 @@ def export_school_pdf_view(request):
     return response
 
 
+def _sanitize_zip_part(name: str, fallback: str) -> str:
+    """Sanitize a mandal or school name for safe use as a ZIP folder/file component."""
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', '', (name or '')).strip()
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip('. ')
+    return cleaned or fallback
+
+
+@user_passes_test(is_district_admin_check, login_url='/login/')
+def district_export_mandal_pdf_zip_view(request):
+    """
+    Exports sanctioned school PDFs organized in a root folder containing
+    subfolders per Mandal and PDFs named after each school.
+    Optionally accepts ?mandal_id=<id> to export a single mandal.
+    """
+    mandal_id = request.GET.get('mandal_id', '').strip()
+    schools_qs = (
+        School.objects.filter(is_sanctioned=True)
+        .select_related('mandal', 'mandal__district')
+        .prefetch_related('students', 'unit_leaders')
+        .order_by('mandal__name', 'name', 'udise_code')
+    )
+    selected_mandal = None
+    if mandal_id:
+        selected_mandal = get_object_or_404(Mandal, id=mandal_id)
+        schools_qs = schools_qs.filter(mandal=selected_mandal)
+
+    schools = list(schools_qs)
+    district_name = "Sangareddy"
+    for s in schools:
+        if s.mandal and s.mandal.district and s.mandal.district.name:
+            district_name = s.mandal.district.name
+            break
+    if selected_mandal and selected_mandal.district and selected_mandal.district.name:
+        district_name = selected_mandal.district.name
+
+    safe_district = _sanitize_zip_part(district_name, "District").replace(' ', '_')
+    root_folder = f"BSG_{safe_district}_Mandal_Wise_PDFs"
+
+    zip_buffer = io.BytesIO()
+    seen_paths = set()
+    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+        for school in schools:
+            mandal_name = _sanitize_zip_part(
+                school.mandal.name if school.mandal else "",
+                "Unassigned_Mandal"
+            )
+            school_name = _sanitize_zip_part(school.name, f"School_{school.udise_code}")
+            arcname = f"{root_folder}/{mandal_name}/{school_name}.pdf"
+            if arcname.lower() in seen_paths:
+                arcname = f"{root_folder}/{mandal_name}/{school_name}_{school.udise_code}.pdf"
+            seen_paths.add(arcname.lower())
+
+            pdf_io = generate_school_pdf_report(school)
+            zf.writestr(arcname, pdf_io.getvalue())
+
+    zip_buffer.seek(0)
+    if selected_mandal:
+        safe_mandal = _sanitize_zip_part(selected_mandal.name, "Mandal").replace(' ', '_')
+        zip_filename = f"BSG_{safe_mandal}_PDFs.zip"
+    else:
+        zip_filename = f"{root_folder}.zip"
+
+    response = HttpResponse(zip_buffer.getvalue(), content_type='application/zip')
+    response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
+    return response
+
+
 @user_passes_test(is_district_admin_check, login_url='/login/')
 def district_admin_account_view(request):
     """
@@ -1791,6 +1861,73 @@ def district_export_school_pdf_view(request, udise_code):
     clean_name = "".join(c for c in school.name if c.isalnum() or c in (' ', '_', '-')).strip().replace(' ', '_')
     filename = f"BSG_Roster_{school.udise_code}_{clean_name}.pdf"
     response['Content-Disposition'] = f'inline; filename="{filename}"'
+    return response
+
+
+def _sanitize_zip_part(name: str, fallback: str) -> str:
+    """Sanitize a mandal or school name for safe use as a ZIP folder/file component."""
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', '', (name or '')).strip()
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip('. ')
+    return cleaned or fallback
+
+
+@user_passes_test(is_district_admin_check, login_url='/login/')
+def district_export_mandal_pdf_zip_view(request):
+    """
+    Exports sanctioned school PDFs organized in a root folder containing
+    subfolders per Mandal and PDFs named after each school.
+    Optionally accepts ?mandal_id=<id> to export a single mandal.
+    """
+    mandal_id = request.GET.get('mandal_id', '').strip()
+    schools_qs = (
+        School.objects.filter(is_sanctioned=True)
+        .select_related('mandal', 'mandal__district')
+        .prefetch_related('students', 'unit_leaders')
+        .order_by('mandal__name', 'name', 'udise_code')
+    )
+    selected_mandal = None
+    if mandal_id:
+        selected_mandal = get_object_or_404(Mandal, id=mandal_id)
+        schools_qs = schools_qs.filter(mandal=selected_mandal)
+
+    schools = list(schools_qs)
+    district_name = "Sangareddy"
+    for s in schools:
+        if s.mandal and s.mandal.district and s.mandal.district.name:
+            district_name = s.mandal.district.name
+            break
+    if selected_mandal and selected_mandal.district and selected_mandal.district.name:
+        district_name = selected_mandal.district.name
+
+    safe_district = _sanitize_zip_part(district_name, "District").replace(' ', '_')
+    root_folder = f"BSG_{safe_district}_Mandal_Wise_PDFs"
+
+    zip_buffer = io.BytesIO()
+    seen_paths = set()
+    with zipfile.ZipFile(zip_buffer, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+        for school in schools:
+            mandal_name = _sanitize_zip_part(
+                school.mandal.name if school.mandal else "",
+                "Unassigned_Mandal"
+            )
+            school_name = _sanitize_zip_part(school.name, f"School_{school.udise_code}")
+            arcname = f"{root_folder}/{mandal_name}/{school_name}.pdf"
+            if arcname.lower() in seen_paths:
+                arcname = f"{root_folder}/{mandal_name}/{school_name}_{school.udise_code}.pdf"
+            seen_paths.add(arcname.lower())
+
+            pdf_io = generate_school_pdf_report(school)
+            zf.writestr(arcname, pdf_io.getvalue())
+
+    zip_buffer.seek(0)
+    if selected_mandal:
+        safe_mandal = _sanitize_zip_part(selected_mandal.name, "Mandal").replace(' ', '_')
+        zip_filename = f"BSG_{safe_mandal}_PDFs.zip"
+    else:
+        zip_filename = f"{root_folder}.zip"
+
+    response = HttpResponse(zip_buffer.getvalue(), content_type='application/zip')
+    response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
     return response
 
 

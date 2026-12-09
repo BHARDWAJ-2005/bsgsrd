@@ -1077,5 +1077,39 @@ class BSGPlatformTests(TestCase):
         pdf_sp = generate_school_pdf_report(self.coed_school).getvalue()
         self.assertTrue(pdf_sp.startswith(b"%PDF"))
 
+    def test_district_export_mandal_pdf_zip(self):
+        """
+        Verify District Admin can download all school PDFs organized into
+        a root folder -> Mandal subfolders -> <School Name>.pdf files.
+        """
+        import io as _io
+        import zipfile
+
+        # Non-admin school user cannot access
+        self.client.login(username="36170100101", password="BSG@Sangareddy2026")
+        res_unauth = self.client.get(reverse('district_export_mandal_pdf_zip'))
+        self.assertEqual(res_unauth.status_code, 302)
+
+        # District Admin downloads full district mandal-wise ZIP
+        self.client.login(username="admin", password="Admin@Sangareddy2026")
+        res_zip = self.client.get(reverse('district_export_mandal_pdf_zip'))
+        self.assertEqual(res_zip.status_code, 200)
+        self.assertEqual(res_zip['Content-Type'], 'application/zip')
+        self.assertIn('Mandal_Wise_PDFs.zip', res_zip['Content-Disposition'])
+
+        zf = zipfile.ZipFile(_io.BytesIO(res_zip.content))
+        names = zf.namelist()
+        expected_coed = f"BSG_Sangareddy_Mandal_Wise_PDFs/{self.mandal.name}/{self.coed_school.name}.pdf"
+        self.assertIn(expected_coed, names)
+        self.assertTrue(zf.read(expected_coed).startswith(b"%PDF"))
+
+        # Single-mandal filter works
+        res_mandal = self.client.get(reverse('district_export_mandal_pdf_zip'), {'mandal_id': self.mandal.id})
+        self.assertEqual(res_mandal.status_code, 200)
+        zf_m = zipfile.ZipFile(_io.BytesIO(res_mandal.content))
+        self.assertIn(expected_coed, zf_m.namelist())
+        for entry in zf_m.namelist():
+            self.assertTrue(entry.startswith(f"BSG_Sangareddy_Mandal_Wise_PDFs/{self.mandal.name}/"))
+
 
 

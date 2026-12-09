@@ -32,8 +32,11 @@
                     <button type="button" onclick="openModal('quickSchoolPdfModal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold border-r border-rose-500/40 transition" title="Download a specific school's certified PDF report">
                         📄 School PDF
                     </button>
-                    <a href="{% url 'district_export_excel' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold transition" title="Download master district-wide consolidated workbook">
+                    <a href="{% url 'district_export_excel' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold border-r border-emerald-600/40 transition" title="Download master district-wide consolidated workbook">
                         📊 District Excel
+                    </a>
+                    <a href="{% url 'district_export_mandal_pdf_zip' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold transition" title="Download all school PDFs organized into Mandal-wise folders (ZIP)">
+                        📦 Mandal PDFs (ZIP)
                     </a>
                 </div>
                 <!-- Password & School -->
@@ -109,6 +112,7 @@
                         <th class="py-2.5 px-3 text-center">Total Enrolled</th>
                         <th class="py-2.5 px-3 text-center">Progress %</th>
                         <th class="py-2.5 px-3 text-center w-36">Progress Bar</th>
+                        <th class="py-2.5 px-3 text-center">PDF ZIP</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -126,6 +130,11 @@
                             <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                                 <div class="bg-blue-600 h-2 rounded-full" style="width: {{ m.pct }}%"></div>
                             </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                            <a href="{% url 'district_export_mandal_pdf_zip' %}?mandal_id={{ m.mandal.id }}" class="inline-flex items-center gap-1 px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-[11px] rounded-md border border-rose-200 transition" title="Download {{ m.mandal.name }} school PDFs as ZIP">
+                                📦 ZIP
+                            </a>
                         </td>
                     </tr>
                     {% endfor %}
