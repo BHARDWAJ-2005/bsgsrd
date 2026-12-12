@@ -280,9 +280,13 @@ function openEditStudentModal(studentId) {
             document.getElementById('edit_parent_mobile').value = s.parent_mobile;
             document.getElementById('edit_gender_badge').textContent = s.gender === 'BOY' ? 'Boy (Scout/Cub)' : 'Girl (Guide/Bulbul)';
 
+            const boysBox = document.getElementById('edit_boys_measurements');
+            const girlsBox = document.getElementById('edit_girls_measurements');
             if (s.gender === 'BOY') {
-                document.getElementById('edit_boys_measurements').classList.remove('hidden');
-                document.getElementById('edit_girls_measurements').classList.add('hidden');
+                boysBox.classList.remove('hidden');
+                girlsBox.classList.add('hidden');
+                boysBox.querySelectorAll('input').forEach(el => { el.disabled = false; });
+                girlsBox.querySelectorAll('input').forEach(el => { el.disabled = true; });
                 document.getElementById('edit_chest').value = s.chest;
                 document.getElementById('edit_waist').value = s.waist;
                 document.getElementById('edit_neck').value = s.neck;
@@ -291,8 +295,10 @@ function openEditStudentModal(studentId) {
                 document.getElementById('edit_shirt_length').value = s.shirt_length;
                 document.getElementById('edit_pant_length').value = s.pant_length;
             } else {
-                document.getElementById('edit_boys_measurements').classList.add('hidden');
-                document.getElementById('edit_girls_measurements').classList.remove('hidden');
+                boysBox.classList.add('hidden');
+                girlsBox.classList.remove('hidden');
+                boysBox.querySelectorAll('input').forEach(el => { el.disabled = true; });
+                girlsBox.querySelectorAll('input').forEach(el => { el.disabled = false; });
                 document.getElementById('edit_bust').value = s.bust;
                 document.getElementById('edit_waist_g').value = s.waist;
                 document.getElementById('edit_hip').value = s.hip;

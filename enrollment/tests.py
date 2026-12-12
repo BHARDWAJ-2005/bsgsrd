@@ -1111,5 +1111,94 @@ class BSGPlatformTests(TestCase):
         for entry in zf_m.namelist():
             self.assertTrue(entry.startswith(f"BSG_Sangareddy_Mandal_Wise_PDFs/{self.mandal.name}/"))
 
+    def test_edit_student_shoulder_sleeve_saved(self):
+        """
+        Verify editing a boy's or girl's shoulder, sleeve, and waist measurements
+        persists properly and is not overwritten by empty hidden fields.
+        """
+        self.client.login(username="36170100101", password="BSG@Sangareddy2026")
+        boy = Student.objects.create(
+            school=self.coed_school,
+            name="Boy Edit Test",
+            father_name="Father Test",
+            gender="BOY",
+            class_level=7,
+            height_cm=Decimal("145.0"),
+            uniform_size="32",
+            shoe_size="6",
+            detail_level=StudentDetailLevel.BRIEF,
+            chest=Decimal("30.0"),
+            waist=Decimal("26.0"),
+            neck=Decimal("12.5"),
+            shoulder=Decimal("13.5"),
+            sleeve=Decimal("18.0"),
+            shirt_length=Decimal("22.0"),
+            pant_length=Decimal("34.0"),
+        )
+        res_boy = self.client.post(reverse('edit_student', kwargs={'student_id': boy.id}), {
+            'name': boy.name,
+            'father_name': boy.father_name,
+            'class_level': '7',
+            'height_cm': '145.0',
+            'uniform_size': '32',
+            'shoe_size': '6',
+            'detail_level': StudentDetailLevel.BRIEF,
+            'chest': '30.0',
+            'waist': '27.5',
+            'neck': '12.5',
+            'shoulder': '14.5',
+            'sleeve': '8.5',
+            'shirt_length': '22.0',
+            'pant_length': '34.0',
+            'waist_girls': '',
+            'shoulder_girls': '',
+            'sleeve_girls': '',
+        })
+        self.assertEqual(res_boy.status_code, 200)
+        boy.refresh_from_db()
+        self.assertEqual(boy.shoulder, Decimal('14.5'))
+        self.assertEqual(boy.sleeve, Decimal('8.5'))
+        self.assertEqual(boy.waist, Decimal('27.5'))
+
+        girl = Student.objects.create(
+            school=self.coed_school,
+            name="Girl Edit Test",
+            father_name="Father Test",
+            gender="GIRL",
+            class_level=7,
+            height_cm=Decimal("142.0"),
+            uniform_size="30",
+            shoe_size="5",
+            detail_level=StudentDetailLevel.BRIEF,
+            bust=Decimal("30.0"),
+            waist=Decimal("25.0"),
+            hip=Decimal("32.0"),
+            shoulder=Decimal("13.0"),
+            sleeve=Decimal("17.0"),
+            kameez_length=Decimal("24.0"),
+            salwar_length=Decimal("34.0"),
+        )
+        res_girl = self.client.post(reverse('edit_student', kwargs={'student_id': girl.id}), {
+            'name': girl.name,
+            'father_name': girl.father_name,
+            'class_level': '7',
+            'height_cm': '142.0',
+            'uniform_size': '30',
+            'shoe_size': '5',
+            'detail_level': StudentDetailLevel.BRIEF,
+            'bust': '30.0',
+            'waist_girls': '26.5',
+            'hip': '32.0',
+            'shoulder_girls': '14.0',
+            'sleeve_girls': '7.5',
+            'kameez_length': '24.0',
+            'salwar_length': '34.0',
+        })
+        self.assertEqual(res_girl.status_code, 200)
+        girl.refresh_from_db()
+        self.assertEqual(girl.shoulder, Decimal('14.0'))
+        self.assertEqual(girl.sleeve, Decimal('7.5'))
+        self.assertEqual(girl.waist, Decimal('26.5'))
+
 
 

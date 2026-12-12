@@ -886,10 +886,13 @@ def edit_student_view(request, student_id):
         student.pant_length = parse_m('pant_length')
     else:
         student.bust = parse_m('bust')
-        student.waist = parse_m('waist')
+        waist_g = parse_m('waist_girls')
+        student.waist = waist_g if waist_g is not None else parse_m('waist')
         student.hip = parse_m('hip')
-        student.shoulder = parse_m('shoulder')
-        student.sleeve = parse_m('sleeve')
+        shoulder_g = parse_m('shoulder_girls')
+        student.shoulder = shoulder_g if shoulder_g is not None else parse_m('shoulder')
+        sleeve_g = parse_m('sleeve_girls')
+        student.sleeve = sleeve_g if sleeve_g is not None else parse_m('sleeve')
         student.kameez_length = parse_m('kameez_length')
         student.salwar_length = parse_m('salwar_length')
 
